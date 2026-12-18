@@ -1,0 +1,51 @@
+PRODUCTION TEST CLEANUP — INVENTORY ONLY
+
+User scope: test clients and related test data in u186672242_webnexusportal.
+Preserve real records, administrators, settings, credentials, pricing and audit.
+User reports no real operations and a recent successfully restore-tested backup.
+Those statements do not replace provider reconciliation or row-level review.
+
+Upload only:
+  admin/test-cleanup-inventory.php
+Open as administrator:
+  https://portal.webnexus.gr/admin/test-cleanup-inventory.php
+
+GET only. SELECTs of schema, counts and signal counts. No external requests.
+No DELETE, TRUNCATE, UPDATE, migration, reset button or cleanup execution.
+All base tables are listed, including unclassified ones, to avoid hiding
+unknown dependencies. Categories are review heuristics, never deletion policy.
+Only counts and schema names are returned, never customer/provider values.
+Large databases may take time because exact counts are used. If incomplete,
+the page returns HOLD and no cleanup may be approved from partial results.
+The inventory is not a transactional point-in-time snapshot.
+
+V2: confirmed genuine charge means the archive and required recovery history
+must be preserved. Adds a focused section for wn_reset_archived_live_payments:
+schema names, fixed allowlisted local status/mode counts, and potential direct
+links by user/customer, order, invoice or gateway reference across tables.
+Only counts are returned. The archive must exist or the report fails closed.
+Links are conservative preservation leads, not complete dependency traversal.
+Shared user IDs can include unrelated tests; reference equality does not
+certify the same provider. Zero matching rows never authorizes deletion.
+Archive IDs are not assumed to be original payment IDs.
+No provider verification, refunds or cancellation are performed.
+HPF, website content and mail accounts remain outside the cleanup scope.
+
+Capture the completed report for review. Do not send DB dumps or credentials.
+Do NOT run the legacy admin/test-data-reset.php reset action: it has a fixed
+table list and has not been certified for the current expanded schema.
+Do not delete customer 18, contact 141258, attempts or provider identity
+records merely to bypass existing integration mismatches.
+
+Next steps after review (not implemented or approved here):
+  Resolve every table/dependency, mixed ownership, real/test evidence and
+    unclassified rows; preserve recovery/dedup evidence for external operations.
+  Independently check Revolut and IPHOST active/pending operations and assets.
+  Produce explicit row-level deletion/preservation plan.
+  Pause only affected writers/cron under a controlled maintenance procedure.
+  Refresh backup and verify rollback/recovery path.
+  Obtain separate approval for the exact deletion plan before execution.
+  Transactional deletion with enforced FK checks, mandatory audit and
+    pre/post counts; no broad TRUNCATE or disabling FK checks.
+  Verify admin access/config unchanged and no orphaned references or
+    externally active operations detached from local records.

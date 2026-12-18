@@ -1,0 +1,89 @@
+BANK RECEIPTS, ALLOCATIONS AND MANAGED PROJECT / 20261029-4
+
+CLARITY UPDATE:
+This incremental ZIP includes five runtime files and this guide, not migrations.
+It requires the previously installed receipts/projects package with all PASS.
+Do not reinstall tables if already PASS. No existing receipt/order is changed
+by uploading the update. Runtime PHP files, CSS and JavaScript must all upload.
+Three numbered, expanded steps: agreement total, actual whole deposit, allocation.
+Existing domain price is read-only text, never another amount-entry form.
+Technical checks collapse when all PASS; installer hidden after success.
+Use step 2 for later real installments even when current domain is already paid.
+Only one whole-receipt entry route is shown; the confusing legacy direct-credit
+form has been removed from this screen. Existing credits and allocations remain.
+Successful POST redirects to GET to avoid resubmission on refresh.
+
+NO VISIBLE BANK TRANSACTION ID:
+Select the explicit PDF option in step 2. JavaScript and Web Crypto on HTTPS
+are required. The browser checks a PDF header / 5 MB limit and computes SHA256
+locally. Only the hash, date, amount, evidence and attestations are submitted;
+the selected file has NO form name and is NOT uploaded or retained by Portal.
+Keep the original file in restricted company storage and reference that record
+in the evidence. Do not enter IBAN or a whole bank statement as free text.
+WN-DOC-{sha256} is internal documentary identity, NOT a bank transaction ID.
+The hash does NOT prove authenticity, customer attribution or actual settlement:
+admin must still verify the company account and document both attestations.
+Same hash replay is idempotent. Changed amount/customer/evidence is rejected.
+Different PDF re-exports have different hashes: matching customer/date/amount
+in receipts or legacy direct credits is held for manual reconciliation. A later
+bank-ID entry cannot bypass an existing same-customer/date/amount PDF receipt.
+Two genuine equal same-day credits may be held conservatively; do not bypass by
+changing dates, amounts or customer. There is no override in this package.
+No new schema or SQL changes are required if the previous package is installed.
+
+Back up code and database. Extract complete ZIP at Portal root with paths.
+Visit /admin/bank-transfer-confirmation.php?order_id=4.
+Explicitly approve missing history-table installation only after backup.
+The installer validates all FIVE fixed CREATE TABLE files before any DDL.
+Previously installed tables remain unchanged; three new tables are added:
+wn_bank_receipts, wn_bank_receipt_allocations, wn_managed_projects.
+Verify all storage checks PASS. DDL is not transactional; inspect partial
+execution/errors rather than bypassing checks. No payment on upload/install.
+
+The 400 EUR agreement is an EXAMPLE, not prefilled or recorded automatically.
+1. In "Synoliki symfonia kataskevis mazi me to domain", enter the actual agreed
+   VAT-inclusive total INCLUDING the existing domain order. Confirm and record
+   agreement reference. Creates a separate custom construction order for total
+   minus domain, plus immutable project grouping and mandatory audit atomically.
+   Domain order remains unchanged. No fake acceptance, invoice, payment or
+   registration. Uses the existing 24% VAT-inclusive custom-service convention.
+2. Record actual whole bank credit once: total 100.00 EUR, actual bank ID/date,
+   customer attribution and actual-credit attestation. Do NOT record a fictional
+   25.69 bank transaction. Full receipt alone does not settle any order.
+3. Allocate 25.69 EUR from that receipt to domain #4. Once paid, domain can use
+   guarded manual fulfillment. This never calls provider Create.
+4. Open construction order via project link. Allocate the remaining 74.31 EUR
+   from SAME receipt. For a 400 total: construction is 374.31 and still owes 300.
+5. When a later 300 EUR payment actually arrives, record a NEW receipt with its
+   own true transaction ID/date. Allocate it to construction. Do not edit the
+   original 100 receipt or fabricate a new transaction for its unused portion.
+6. Project summary: 400 total, allocated payments 100, remaining 300; after final
+   allocation: 400 paid, zero remaining. Do not sum project and child orders:
+   project is grouping ONLY, not an extra order or charge.
+
+Controls:
+Admin auth/CSRF, active-admin recheck, SERIALIZABLE local transactions, receipt
+row lock, sum of all allocations <= receipt amount, same-customer attribution,
+order payment/card-attempt guards inherited from bank confirmation, unique
+receipt bank reference, unique receipt/order allocation and credit reference.
+Internal WN-ALLOC-receipt-order references are allocation IDs, NOT bank IDs.
+Public direct receipt/payment forms cannot use reserved WN-ALLOC- prefix.
+Actual bank ID cannot be entered both as direct legacy credit and full receipt.
+Exact replay idempotent; changed replay held. Mandatory audits, allocations,
+order credits, payments and notifications roll back together on local failure.
+No automatic retries on deadlock/commit uncertainty: inspect history first.
+No refunds, reassignments, deletions or price changes in this workflow.
+
+Unused balance is customer-level; project remaining uses allocated child-order
+payments ONLY. Always allocate the intended receipt amounts to both children.
+Do not treat unallocated customer cash as paid to two projects simultaneously.
+Mixed/test/card payments or child-price inconsistencies hold the project summary.
+Legacy test-action POSTs blocked for both linked domain and construction orders.
+Construction order-detail routes to real bank/project summary, not simulations.
+Construction completion, fiscal invoicing, refunds and hosting remain separate;
+paid does not mean delivered, registered or fiscally invoiced.
+Admin-only balance/history presentation; no customer receipt-wallet UI claimed.
+
+Tests use in-memory PDO and mocked rendering, not real MySQL concurrency.
+No bank credit, project agreement, allocation, domain purchase or charge was
+performed in production while developing this package.

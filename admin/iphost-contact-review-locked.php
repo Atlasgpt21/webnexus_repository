@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+/** Local-only admin review: NEVER sends HTTP requests to IPHOST. */
+require __DIR__.'/../includes/bootstrap.php';
+require_auth();
+if (!admin()) { http_response_code(403); exit('Forbidden'); }
+header('Cache-Control: no-store, private');
+header('X-Robots-Tag: noindex, nofollow');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'; base-uri 'none'");
+function er($x):string{return htmlspecialchars((string)$x,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+$order=filter_input(INPUT_GET,'order_id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:20;
+$item=filter_input(INPUT_GET,'item_id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0;
+$notice='';$error='';$jobs=[];$audit=[];$record=null;
+try {
+ $q=$pdo->prepare("SELECT oi.id item_id,oi.reference,o.payment_status,s.registrant_confirmed,d.confirmed_at,d.draft_json FROM order_items oi JOIN orders o ON o.id=oi.order_id LEFT JOIN domain_registration_snapshots s ON s.order_item_id=oi.id LEFT JOIN iphost_contact_drafts d ON d.order_item_id=oi.id WHERE o.id=? AND oi.item_type='domain_registration'".($item?' AND oi.id=?':'')." ORDER BY oi.id LIMIT 1");
+ $q->execute($item?[$order,$item]:[$order]);$record=$q->fetch(PDO::FETCH_ASSOC);
+ if(!$record)throw new RuntimeException('Δεν βρέθηκε domain item.');
+ $item=(int)$record['item_id'];
+ $draft=is_string($record['draft_json']??null)?json_decode($record['draft_json'],true):null;
+ if(!is_array($draft))throw new RuntimeException('Δεν βρέθηκε έγκυρο Contact Draft.');
+ $countries=json_decode((string)@file_get_contents(__DIR__.'/../data/iphost-countries-reference.json'),true);
+ if(!is_array($countries))$countries=[];
+ $v=static fn(string $k):string=>is_string($draft[$k]??null)?trim($draft[$k]):'';
+ $type=$v('type');$cc=strtoupper($v('country_code'));$tel=$v('telephone');$mob=$v('mobile');
+ $payload=['type'=>(int)$type,'name'=>$v('name'),'int_name'=>$v('int_name'),'surname'=>$type==='1'?$v('surname'):'','int_surname'=>$type==='1'?$v('int_surname'):'','organization'=>$type==='2'?$v('organization'):'','int_organization'=>$type==='2'?$v('int_organization'):'','email'=>$v('email'),'address'=>$v('address'),'int_address'=>$v('int_address'),'city'=>$v('city'),'int_city'=>$v('int_city'),'province'=>$v('province'),'int_province'=>$v('int_province'),'postcode'=>$v('postcode'),'country_id'=>$countries[$cc]['id']??null,'telephones'=>$tel?[$tel]:[],'mobiles'=>$mob?[$mob]:[],'faxes'=>[],'tax_id'=>$v('tax_id'),'tax_office'=>$v('tax_office'),'occupation'=>$v('occupation')];
+ $hash=hash('sha256',json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+ $q=$pdo->prepare("SELECT id FROM iphost_contact_dry_runs WHERE order_item_id=? AND payload_sha256=? AND result_status='simulated' AND issue_count=0 LIMIT 1");$q->execute([$item,$hash]);$dry=(bool)$q->fetchColumn();
+ $eligible=$record['payment_status']==='paid' && (int)$record['registrant_confirmed']===1 && !empty($record['confirmed_at']) && $dry;
+ if($_SERVER['REQUEST_METHOD']==='POST'){
+  if(!verify_csrf())throw new RuntimeException('Μη έγκυρο CSRF token.');
+  $qid=filter_input(INPUT_POST,'queue_id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+  $action=(string)($_POST['action']??'');$note=trim((string)($_POST['note']??''));
+  if(!$qid || !in_array($action,['approve','reject'],true))throw new RuntimeException('Μη έγκυρη ενέργεια.');
+  if(mb_strlen($note)>500)throw new RuntimeException('Η σημείωση υπερβαίνει τους 500 χαρακτήρες.');
+  if($action==='approve' && !$eligible)throw new RuntimeException('Δεν πληρούνται οι προϋποθέσεις εσωτερικής έγκρισης.');
+  if($action==='approve' && empty($_POST['identity_checked']))throw new RuntimeException('Απαιτείται επιβεβαίωση ταυτότητας και ελέγχου διπλοεγγραφών.');
+  if($action==='reject' && $note==='')throw new RuntimeException('Για απόρριψη απαιτείται αιτιολογία.');
+  $pdo->beginTransaction();
+  $q=$pdo->prepare('SELECT id,order_item_id,payload_sha256,state FROM iphost_contact_queue_locked WHERE id=? AND order_item_id=? FOR UPDATE');$q->execute([$qid,$item]);$job=$q->fetch(PDO::FETCH_ASSOC);
+  if(!$job || $job['state']!=='awaiting_review')throw new RuntimeException('Η εργασία δεν είναι πλέον σε αναμονή ελέγχου.');
+  if(!hash_equals($hash,(string)$job['payload_sha256']))throw new RuntimeException('Τα στοιχεία άλλαξαν. Δημιούργησε νέο Dry Run και νέα εγγραφή ουράς.');
+  $newState=$action==='approve'?'approved_locked':'rejected_locked';
+  $q=$pdo->prepare('UPDATE iphost_contact_queue_locked SET state=? WHERE id=? AND state=?');$q->execute([$newState,$qid,'awaiting_review']);
+  if($q->rowCount()!==1)throw new RuntimeException('Αποτυχία ενημέρωσης κατάστασης.');
+  $q=$pdo->prepare('INSERT INTO iphost_contact_review_audit(queue_id,order_item_id,payload_sha256,action,actor_id,note) VALUES (?,?,?,?,?,?)');
+  $q->execute([$qid,$item,$hash,$action,(int)($_SESSION['uid']??0),$note]);
+  $pdo->commit();$notice=$action==='approve'?'Εγκρίθηκε μόνο εσωτερικά (approved_locked). Καμία εντολή στην IPHOST.':'Απορρίφθηκε μόνο εσωτερικά (rejected_locked).';
+ }
+ $q=$pdo->prepare('SELECT id,payload_sha256,state,created_at FROM iphost_contact_queue_locked WHERE order_item_id=? ORDER BY id DESC LIMIT 30');$q->execute([$item]);$jobs=$q->fetchAll(PDO::FETCH_ASSOC);
+ $q=$pdo->prepare('SELECT queue_id,action,actor_id,note,created_at FROM iphost_contact_review_audit WHERE order_item_id=? ORDER BY id DESC LIMIT 30');$q->execute([$item]);$audit=$q->fetchAll(PDO::FETCH_ASSOC);
+}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$error=$e instanceof RuntimeException?$e->getMessage():'Σφάλμα βάσης. Έλεγξε ότι εγκαταστάθηκε το SQL.';}
+?><!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebNexus · Contact Review Locked</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5fc;color:#152b4e;font:14px system-ui,Arial}.wrap{max-width:960px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(110deg,#091e3c,#1858ad);color:white;border-radius:18px;padding:28px}.hero h1{margin:9px 0}.hero p{color:#dce9fa;line-height:1.6}.lock{display:inline-block;background:#ffe4e2;color:#a32929;padding:9px;border-radius:8px;font-weight:800}.panel{background:white;border:1px solid #dce6f3;border-radius:15px;padding:22px;margin-top:16px}.muted{color:#5e7595}.btn{background:#2460d4;border:0;border-radius:8px;color:white;padding:10px 13px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.4;cursor:not-allowed}.bad{color:#ac2525}.ok{color:#137c44}a{color:#1759b7}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #e0e8f3;padding:10px;overflow-wrap:anywhere}input,textarea{max-width:100%;padding:8px;border:1px solid #cbd7e7;border-radius:7px}textarea{width:100%}.actions{display:flex;flex-wrap:wrap;gap:12px}.actions form{flex:1;min-width:250px;border:1px solid #dce6f3;padding:14px;border-radius:10px}.actions label{display:block;margin:10px 0}</style><link rel="stylesheet" href="/assets/css/wn-r22-approved-sidebar.css?v=2301"></head><body>
+<?php require __DIR__.'/../includes/admin-sidebar-r22.php'; ?>
+<main class="wrap"><header class="hero"><small>WEBNEXUS · IPHOST · INTERNAL ADMIN REVIEW</small><h1>Contact Approval — Locked Mode</h1><span class="lock">NO POST /contact · NO LIVE WORKER · NO DOMAIN REGISTRATION</span><p>Η έγκριση είναι αποκλειστικά εσωτερική. Δεν ενεργοποιεί εντολή προς IPHOST.</p></header><p><a href="/admin/iphost-contact-queue-locked.php?order_id=<?= (int)$order ?>">← Contact Queue</a> · <a href="/admin/orders.php">Παραγγελίες</a></p><section class="panel"><form method="get">Παραγγελία # <input type="number" min="1" name="order_id" value="<?= (int)$order ?>" required> <button class="btn">Φόρτωση</button></form></section><?php if($error):?><section class="panel bad"><?=er($error)?></section><?php endif ?><?php if($notice):?><section class="panel ok"><?=er($notice)?></section><?php endif ?><?php if($record):?><section class="panel"><h2>Παραγγελία #<?= (int)$order ?> · <?=er($record['reference'])?></h2><p class="muted">Item #<?= (int)$item ?> · Payment: <?=er($record['payment_status'])?> · Draft: <?=er($record['confirmed_at'])?></p><p class="<?= $eligible?'ok':'bad' ?>"><?= $eligible?'VALIDATED — έτοιμο για εσωτερικό έλεγχο':'BLOCKED — απαιτείται paid / confirmed draft / επιτυχές Dry Run' ?></p><p class="muted">Fingerprint: <?=er(substr($hash,0,20))?>…</p><p><strong>Πριν από την έγκριση:</strong> Έλεγξε τα πλήρη στοιχεία στο <a href="/admin/iphost-contact-draft.php?order_id=<?= (int)$order ?>&amp;item_id=<?= (int)$item ?>">Contact Draft</a> και τον έλεγχο πιθανών διπλοεγγραφών στο <a href="/admin/iphost-contact-matching.php?order_id=<?= (int)$order ?>&amp;item_id=<?= (int)$item ?>">Contact Matching</a>. Δεν επιβεβαιώνονται αυτόματα.</p></section><section class="panel"><h3>Εργασίες ουράς</h3><?php if(!$jobs):?><p class="muted">Δεν υπάρχουν εγγραφές.</p><?php endif ?><?php foreach($jobs as $j):?><div style="border-top:1px solid #e0e8f3;padding:14px 0"><strong>Queue #<?= (int)$j['id'] ?></strong> · <?=er($j['state'])?> · <?=er(substr($j['payload_sha256'],0,16))?>… <span class="muted"><?=er($j['created_at'])?></span><?php if($j['state']==='awaiting_review' && hash_equals($hash,(string)$j['payload_sha256'])):?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?=er(csrf())?>"><input type="hidden" name="queue_id" value="<?= (int)$j['id'] ?>"><input type="hidden" name="action" value="approve"><label><input type="checkbox" name="identity_checked" value="1" required> Έλεγξα την ταυτότητα και τις πιθανές διπλοεγγραφές.</label><label>Σημείωση <textarea name="note" rows="2" maxlength="500"></textarea></label><button class="btn" type="submit" <?= $eligible?'':'disabled' ?>>Εσωτερική έγκριση (LOCKED)</button></form><form method="post"><input type="hidden" name="csrf" value="<?=er(csrf())?>"><input type="hidden" name="queue_id" value="<?= (int)$j['id'] ?>"><input type="hidden" name="action" value="reject"><label>Αιτιολογία απόρριψης <textarea name="note" rows="2" maxlength="500" required></textarea></label><button class="btn" type="submit">Εσωτερική απόρριψη (LOCKED)</button></form></div><?php endif ?></div><?php endforeach ?></section><section class="panel"><h3>Audit αποφάσεων</h3><?php if(!$audit):?><p class="muted">Δεν υπάρχουν αποφάσεις ακόμη.</p><?php else:?><table><thead><tr><th>Queue</th><th>Ενέργεια</th><th>Admin ID</th><th>Σημείωση</th><th>Ημερομηνία</th></tr></thead><tbody><?php foreach($audit as $a):?><tr><td><?= (int)$a['queue_id'] ?></td><td><?=er($a['action'])?></td><td><?= (int)$a['actor_id'] ?></td><td><?=er($a['note'])?></td><td><?=er($a['created_at'])?></td></tr><?php endforeach ?></tbody></table><?php endif ?></section><?php endif ?></main></body></html>

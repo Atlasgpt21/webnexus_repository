@@ -1,0 +1,11 @@
+/* WebNexus Stage 9.2 - presentation-only status badges; never alters business data. */
+(()=>{'use strict';function normalize(s){return String(s||'').trim().toLocaleLowerCase('en-US').replace(/\s+/g,' ')}
+const green=new Set(['active','enabled','paid','completed','complete','success','successful','approved','verified','provisioned','resolved','delivered','finished','operational','ενεργό','ενεργός','ενεργή','ολοκληρώθηκε','πληρωμένο']);
+const red=new Set(['inactive','disabled','suspended','banned','failed','failure','rejected','cancelled','canceled','expired','unpaid','error','ανενεργό','ανενεργός','ανενεργή','απέτυχε','ακυρώθηκε','ληγμένο']);
+const yellow=new Set(['pending','pending payment','processing','queued','running','draft','awaiting','in progress','εκκρεμεί','σε αναμονή']);
+const state=s=>green.has(s)?'success':red.has(s)?'danger':yellow.has(s)?'warning':'neutral';
+function paint(){if(!document.body.classList.contains('wn-unified'))return;
+document.querySelectorAll('.wn-content .r17-status, .wn-content .watch-status').forEach(el=>{if(el.dataset.wnState)return;const s=normalize(el.textContent);el.classList.add('wn-status-badge');el.dataset.wnState=state(s)});
+document.querySelectorAll('.wn-content table').forEach(table=>{const headers=Array.from(table.querySelectorAll('thead th')).map(th=>normalize(th.textContent));headers.forEach((header,i)=>{if(!/^(status|κατάσταση|payment status|provisioning status|κατάσταση πληρωμής)$/.test(header))return;table.querySelectorAll('tbody tr').forEach(tr=>{const cell=tr.cells[i];if(!cell||cell.querySelector('.wn-status-badge'))return;const text=normalize(cell.textContent);if(!text||text.length>36||cell.querySelector('input,select,button'))return;const target=cell.querySelector('.r17-status,.watch-status,.status,.badge,.tag')||cell;const value=normalize(target.textContent);if(!value||value.length>36)return;if(target===cell){const span=document.createElement('span');span.textContent=cell.textContent.trim();cell.textContent='';cell.appendChild(span);span.className='wn-status-badge';span.dataset.wnState=state(value)}else{target.classList.add('wn-status-badge');target.dataset.wnState=state(value)}})})})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint,{once:true});else paint();
+})();

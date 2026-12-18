@@ -1,0 +1,49 @@
+WEBNEXUS PURCHASE FLOW — REGISTRANT LINK CORRECTION
+2026-10-29
+
+Replace includes/wn-iphost-snapshot-link.php under public_html/portal.
+Requires the previously deployed IPHOST business-mapping v2 package.
+Back up the existing file. No database migration or live-gate changes.
+Deployment alone performs no DB writes and no provider requests.
+
+FIXED:
+The confirmed checkout snapshot stores local officer in full_name and legal
+company in organization. It does NOT use the IPHOST field meanings.
+The contact API now correctly uses name=legal company, organization=trade name.
+The old linker compared incompatible fields and accessed a missing business
+surname, blocking genuine business purchases.
+
+The linker now compares business legal identity to the API legal name, checks
+the officer independently against the portal account name, preserves person
+name/surname matching, and requires explicit matching customer type and ISO
+country. Existing payload-hash, confirmed-snapshot and conflicting-binding
+holds remain. Missing/changed identity stays in review, never automatic reuse.
+Changing the payload hash in the DB is not a supported migration.
+
+19 synthetic tests passed with all PHP warnings treated as failures:
+distinct officer/legal/trade names; mismatches for identity, address, email,
+country, type and phone; missing country/type; conflicting handle; uncertain
+contact; old mapping hash; individual regression. PHP lint clean.
+The tests execute the installed matching function with read-only PDO fixtures,
+without external HTTP or real customer data.
+Production behavioral verification requires a genuine confirmed order and
+correctly synced contact; none was created for this patch.
+
+WHAT STILL BLOCKS PUBLIC AUTOMATED PURCHASES:
+1. IPHOST POST /domain request/response contract and GET /order/{id} terminal
+   status semantics must be verified from official documentation. Current
+   monitoring deliberately returns verification_pending, never success.
+2. Wire verified final registration to local order/domain status, with exact
+   order/domain/registrant correlation and timeout recovery without re-POST.
+3. Controlled genuine LIVE payment/registration E2E and explicit activation.
+   Prior sandbox, storage and transaction/concurrency tests are not LIVE E2E.
+4. Registrar funding and correct customer/legal-person contact verification.
+5. Bank-transfer deposits are not Revolut Merchant card payments. Current
+   create preflight requires exact settled LIVE Merchant evidence and rejects
+   bank transfers. Do not mark a deposit as a completed card payment to bypass
+   it. A separate audited bank-transfer settlement workflow is still needed
+   for automated provisioning of such orders.
+
+No promised launch time or public readiness is implied by this correction.
+For the waiting customer's urgent order, use explicitly approved manual
+fulfillment until the automated lifecycle is verified.

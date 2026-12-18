@@ -1,0 +1,46 @@
+EXISTING CONTACT CANDIDATE CHECK — NO BINDING / NO WRITES
+
+Upload:
+  includes/iphost-existing-contact-check.php (first)
+  admin/iphost-existing-contact-check.php
+
+Open as administrator:
+  https://portal.webnexus.gr/admin/iphost-existing-contact-check.php
+
+Enter the privately verified customer ID and existing IPHOST contact ID.
+Click the GET-only check once. No request is made on page load.
+Share only the same/different/review counts and the field/status table.
+Do not share customer profile values, credentials or provider responses.
+
+The tool reads the current customer profile with SELECT and GETs exactly
+https://api.portal.iphost.net/contact/{numeric-id} with TLS verification,
+no redirects, 20-second timeout and 128 KiB response limit.
+Requires HTTP 200, valid JSON and provider success=true.
+Only the observed response.contact object is recognized.
+Returned contact ID, when present, must equal the requested one.
+Missing returned ID is review; mismatched ID blocks comparison.
+Unrecognized or missing data is HOLD/review, not an inferred match.
+
+The candidate check is not an authorization tool. All results remain HOLD.
+It never INSERTs/UPDATEs any link or marks the contact as portal-created.
+It does not create/update provider contacts, make payments, register domains,
+save raw responses, display personal values or activate production switches.
+Country, phone, order snapshot and contact-role checks remain explicit review.
+A profile match is not legal identity proof or full registrant verification.
+
+Keep the existing contact comparison/update pages unchanged.
+Do not use the legacy create endpoint to link an existing contact.
+Remove this temporary admin check after the integration is completed.
+
+V2 NAME-SOURCE DIAGNOSTICS
+Upload both updated PHP files, helper first. Re-run the same GET-only check.
+An additional diagnostic table compares remote fullname with current users.name
+and saved wn_iphost_customer_contact_drafts name + surname. No personal values
+are shown. Whitespace/case normalization and exact word-multiset comparison
+distinguish reordered words; no transliteration, accent removal or fuzzy match.
+Reordered words still require review; summary counts and HOLD are unchanged.
+The draft is not proof of historical creation or legal identity. Missing draft
+is explicit; malformed draft or SQL errors abort with a logged failure rather
+than silently ignoring data. Type/tax diagnostics distinguish absent, null,
+blank, unsupported values and present-but-not-certified data. No alternate
+provider fields are guessed. Manual verification is not persisted as API proof.

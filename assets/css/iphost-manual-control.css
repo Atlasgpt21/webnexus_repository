@@ -1,0 +1,22 @@
+.manual-control table{min-width:0;table-layout:fixed}
+.manual-control td,.manual-control th,.manual-control dd,.manual-control pre{overflow-wrap:anywhere;white-space:pre-wrap}
+.manual-control form{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.manual-control form p{margin:0}
+.manual-control label{display:block;font-weight:600}
+.manual-control input:not([type="checkbox"]),.manual-control textarea,.manual-control select{box-sizing:border-box;display:block;width:100%;min-width:0;margin-top:6px;padding:11px 12px;border:1px solid #bdcce1;border-radius:8px;background:#fff;color:#14284a;font:inherit}
+.manual-control input[type="checkbox"]{width:18px;height:18px;vertical-align:middle;margin-right:8px}
+.manual-control textarea{resize:vertical}
+.manual-control button{align-self:flex-start;border:0;border-radius:9px;background:#155bd6;color:#fff;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.manual-control :is(input,textarea,select,button,summary):focus-visible{outline:3px solid #2478ef;outline-offset:3px}
+.manual-control details{margin:18px 0;padding:16px;border:1px solid #d5e0ef;border-radius:10px}
+.manual-control summary{cursor:pointer;font-weight:700}
+.manual-control dt{font-weight:700}
+.manual-control dd{margin:4px 0 14px}
+.manual-control .workflow-step{margin:26px 0;padding:22px;border:1px solid #cedcf0;border-left:5px solid #155bd6;border-radius:12px;background:#f8fbff}
+.manual-control .workflow-step h2{margin-top:0}
+.manual-control .payment-note{padding:16px;background:#edf4ff;border-radius:10px}
+.manual-control fieldset{min-width:0;margin:0;padding:16px;border:1px solid #bdcce1;border-radius:8px}
+.manual-control [hidden]{display:none!important}
+.manual-control small{display:block;margin-top:6px;line-height:1.55}
+.manual-control #document-status{overflow-wrap:anywhere}
+@media(max-width:600px){.manual-control header{padding:22px}.manual-control h1{font-size:25px}.manual-control .panel{padding:14px}.manual-control th,.manual-control td{padding:8px 6px}.manual-control button{width:100%;text-align:left}}

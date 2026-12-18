@@ -1,0 +1,65 @@
+WEBNEXUS — GUARDED DOMAIN WORKFLOW
+2026-10-29 / build 20261029-1
+
+Back up current files. Extract webnexus-domain-workflow-20261029.zip into
+public_html/portal, preserving paths and replacing files.
+Requires earlier deployed contact-mapping package and current Revolut modules.
+No automatic SQL migration, live charge or registrar submission on upload.
+This supersedes purchase-flow contract v3/v4/v5.
+The existing Domains sidebar now links to reseller inventory and guarded
+registration. Opening either menu link does not itself call the provider.
+
+Open while signed in as administrator:
+https://portal.webnexus.gr/admin/iphost-registration.php
+
+GET is strictly diagnostic: installed-file SHA256, transactional storage,
+release gate and optional order items. With no order selected it makes no
+provider request. POST preparation requires CSRF and exact item ownership,
+reads current payment/registrant snapshot, checks registrar availability,
+and records only a ten-minute approval in the current admin session.
+Preparation is not purchase approval and never reserves/sends a Create.
+
+Actual submission is inaccessible while LIVE_CREATE_AUTHORISED=false.
+Even direct forged POST cannot bypass that gate. A future reviewed activation
+would additionally require typed domain, explicit checkbox, unexpired prepared
+payload hash and current full preflight. It is not a public customer checkout.
+The technical contact is the approved business WEBNEXUS contact 141415.
+
+Implementation changes:
+- Exact role policy, local payload builder and confirmed client owner binding.
+- Reject unknown payload fields, non-integer period and malformed domain names.
+- Fresh availability before any new registration reservation.
+- SERIALIZABLE local validation plus durable uncertain reservation before POST.
+- Validate transactional engines and exact full-column UNIQUE indexes.
+- Hold repeated item or domain attempts. Never auto-resubmit after timeout.
+- Store HTTP zero as unknown; retain reservation on response persistence failure.
+- Reject conflicting provider IDs even on replay of an already accepted result.
+- Accepted order stays unverified, never falsely completes the customer order.
+- Read-only reconciliation is available for existing attempts.
+
+Tests:
+77 request/role/builder assertions, 19 registrant-link assertions,
+14 mocked actual execution/persistence assertions; PHP lint.
+Mock execution tests enable the release lock IN MEMORY ONLY and replace HTTP
+with synthetic responses. Deployed source remains locked. No production data
+or payment/provider mutations were used in implementation validation.
+These tests do not replace genuine hosting MySQL lock/rollback/concurrency
+validation of this NEW registrar reservation path.
+
+STILL BLOCKING PUBLIC AUTOMATED SALES:
+- Official terminal GET /order/{id} response/status semantics and exact
+  order-domain correlation. The public Postman collection has no examples.
+- Final outcome reconciliation and local fulfillment from verified evidence.
+- Hosting transaction/concurrency checks of the registrar path.
+- Controlled real LIVE payment/domain E2E, operational funding/price approval
+  and explicit release. Current payment and domain locks remain unchanged.
+- Separate audited bank-transfer settlement: deposits are not card payments.
+The waiting customer's deposit cannot satisfy the LIVE Merchant evidence gate.
+
+RESELLER INVENTORY (existing, separate from the new workflow):
+admin/iphost-registrar.php?view=domains&load=1 performs GET /domain.
+Read-only production verification succeeded and rendered one returned row.
+The existing UI displays at most 100 records; there is no complete pagination,
+automatic import or customer ownership association. Do not equate that page
+with a complete synchronized reseller inventory.
+Inventory visibility is not evidence that a specific new order registered it.

@@ -1,0 +1,15 @@
+
+/* Stage 9.2: consistent semantic status indicators, accessible contrast */
+body.wn-unified .wn-content .wn-status-badge,
+body.wn-unified .wn-content .r17-status{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:6px 11px!important;border-radius:999px!important;font-size:11px!important;line-height:1.25!important;font-weight:800!important;letter-spacing:.15px!important;border:1px solid transparent!important;white-space:nowrap;color:#fff!important;text-shadow:none!important;box-shadow:none!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="success"],body.wn-unified .wn-content .r17-status.status-active{background:#15803d!important;border-color:#15803d!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="danger"],body.wn-unified .wn-content .r17-status.status-inactive,body.wn-unified .wn-content .r17-status.status-disabled,body.wn-unified .wn-content .r17-status.status-suspended,body.wn-unified .wn-content .r17-status.status-banned{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="warning"]{background:#a85c00!important;border-color:#a85c00!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="neutral"]{background:#52627b!important;border-color:#52627b!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="info"]{background:#185abc!important;border-color:#185abc!important;color:#fff!important}
+body.wn-unified .wn-content table tbody tr:hover{background:#f7faff!important}
+body.wn-unified .wn-content table tbody tr[hidden]{display:none!important}
+body.wn-unified .wn-content .wn-table-tools input[type=search]{background:#fff!important;border:1px solid #cad9ef!important;min-height:40px!important;border-radius:9px!important;padding:9px 13px!important}
+body.wn-unified .wn-content :is(input,textarea,select):focus-visible{outline:3px solid #9dc5ff!important;outline-offset:1px!important}
+body.wn-unified .wn-content .panel:focus-within{border-color:#c9ddff!important}
+@media(max-width:700px){body.wn-unified .wn-content .wn-status-badge{min-width:0}body.wn-unified .wn-content .wn-table-tools input[type=search]{width:100%;min-width:0}}

@@ -1,0 +1,295 @@
+:root {
+  --wn-shell-bg: #f3f7ff;
+  --wn-shell-panel: #ffffff;
+  --wn-shell-border: #e3eaf5;
+  --wn-shell-text: #14264b;
+  --wn-shell-muted: #6d7f9c;
+  --wn-shell-blue: #1264f5;
+  --wn-shell-navy: #0a1d3e;
+  --wn-shell-blue-soft: #eaf2ff;
+  --wn-shell-success: #eafaf1;
+  --wn-shell-success-text: #167c42;
+  --wn-shell-warning: #fff7e5;
+  --wn-shell-warning-text: #8b5a09;
+}
+
+body.wn-portal-shell {
+  margin: 0;
+  background: var(--wn-shell-bg);
+  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--wn-shell-text);
+}
+body.wn-portal-shell * { box-sizing: border-box; }
+body.wn-portal-shell a { text-decoration: none; color: inherit; }
+body.wn-portal-shell a:hover { text-decoration: none; }
+body.wn-portal-shell .sidebar,
+body.wn-portal-shell .wn-sidebar,
+body.wn-portal-shell aside[class*="sidebar"] {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  width: 240px !important;
+  background: #fff !important;
+  border-right: 1px solid var(--wn-shell-border) !important;
+  padding: 24px 12px !important;
+  overflow-y: auto !important;
+  z-index: 40 !important;
+  box-shadow: 3px 0 25px rgba(18, 52, 95, 0.04) !important;
+}
+body.wn-portal-shell .brand,
+body.wn-portal-shell .wn-brand,
+body.wn-portal-shell .logo {
+  display: block !important;
+  padding: 6px 14px 24px !important;
+  color: var(--wn-shell-navy) !important;
+  font-size: 25px !important;
+  font-weight: 900 !important;
+  letter-spacing: -1.2px !important;
+  line-height: 1.1 !important;
+}
+body.wn-portal-shell .brand span,
+body.wn-portal-shell .wn-brand span,
+body.wn-portal-shell .logo span {
+  color: var(--wn-shell-blue) !important;
+}
+body.wn-portal-shell .brand small,
+body.wn-portal-shell .wn-brand small,
+body.wn-portal-shell .logo small {
+  display: block !important;
+  font-size: 9px !important;
+  letter-spacing: 2px !important;
+  color: #899ab5 !important;
+  font-weight: 700 !important;
+}
+body.wn-portal-shell .menu,
+body.wn-portal-shell .wn-menu,
+body.wn-portal-shell nav[aria-label*="Μενού"] {
+  display: grid !important;
+  gap: 4px !important;
+}
+body.wn-portal-shell .menu a,
+body.wn-portal-shell .wn-menu a,
+body.wn-portal-shell nav[aria-label*="Μενού"] a,
+body.wn-portal-shell .sidebar a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  padding: 10px 12px !important;
+  border-radius: 9px !important;
+  color: #425373 !important;
+  font-weight: 650 !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+}
+body.wn-portal-shell .menu a:hover,
+body.wn-portal-shell .menu a.active,
+body.wn-portal-shell .wn-menu a:hover,
+body.wn-portal-shell .wn-menu a.active,
+body.wn-portal-shell nav[aria-label*="Μενού"] a:hover,
+body.wn-portal-shell nav[aria-label*="Μενού"] a.active,
+body.wn-portal-shell .sidebar a:hover,
+body.wn-portal-shell .sidebar a.active {
+  background: var(--wn-shell-blue-soft) !important;
+  color: #0a5feb !important;
+}
+body.wn-portal-shell .menu a.active,
+body.wn-portal-shell .wn-menu a.active,
+body.wn-portal-shell nav[aria-label*="Μενού"] a.active,
+body.wn-portal-shell .sidebar a.active {
+  border-left: 4px solid var(--wn-shell-blue) !important;
+  padding-left: 8px !important;
+}
+body.wn-portal-shell .menu .symbol,
+body.wn-portal-shell .wn-menu .symbol,
+body.wn-portal-shell .sidebar .symbol,
+body.wn-portal-shell .wn-symbol {
+  width: 22px !important;
+  text-align: center !important;
+  font-size: 17px !important;
+}
+body.wn-portal-shell .shell,
+body.wn-portal-shell .wn-shell,
+body.wn-portal-shell main,
+body.wn-portal-shell .main-shell {
+  margin-left: 240px !important;
+  min-height: 100vh !important;
+}
+body.wn-portal-shell .topbar,
+body.wn-portal-shell header:not(.main-header) {
+  background: linear-gradient(115deg, #0a1c3b, #10336b 65%, #1559ab);
+  color: white;
+  min-height: 65px;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+body.wn-portal-shell .topbar a,
+body.wn-portal-shell header a {
+  color: white !important;
+}
+body.wn-portal-shell .topbar .topright,
+body.wn-portal-shell .topright {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+body.wn-portal-shell .hero,
+body.wn-portal-shell .wn-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #09234d, #1255a8);
+  color: white !important;
+  margin: 27px 30px 0;
+  border-radius: 18px;
+  padding: 35px 37px;
+  min-height: 195px;
+}
+body.wn-portal-shell .hero:before,
+body.wn-portal-shell .wn-hero:before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 43%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  opacity: 0.9;
+  pointer-events: none;
+}
+body.wn-portal-shell .hero > *,
+body.wn-portal-shell .wn-hero > * {
+  position: relative;
+  z-index: 1;
+}
+body.wn-portal-shell .eyebrow {
+  color: #a9d2ff !important;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+body.wn-portal-shell .hero h1,
+body.wn-portal-shell .wn-hero h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 12px 0;
+}
+body.wn-portal-shell .hero p,
+body.wn-portal-shell .wn-hero p {
+  color: #d7e8ff !important;
+}
+body.wn-portal-shell .metrics,
+body.wn-portal-shell .wn-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin-top: 18px !important;
+}
+body.wn-portal-shell .metric,
+body.wn-portal-shell .panel,
+body.wn-portal-shell .wn-card,
+body.wn-portal-shell .card {
+  background: #fff !important;
+  border: 1px solid var(--wn-shell-border) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 5px 24px rgba(23, 56, 93, 0.08) !important;
+}
+body.wn-portal-shell .metric {
+  padding: 22px !important;
+  display: flex !important;
+  gap: 15px !important;
+  align-items: center !important;
+}
+body.wn-portal-shell .bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--wn-shell-blue-soft);
+  color: var(--wn-shell-blue);
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+body.wn-portal-shell .metric strong {
+  font-size: 26px;
+  display: block;
+  line-height: 1.2;
+}
+body.wn-portal-shell .metric small,
+body.wn-portal-shell .muted {
+  color: var(--wn-shell-muted);
+}
+body.wn-portal-shell .btn,
+body.wn-portal-shell button[type="submit"],
+body.wn-portal-shell .action {
+  border: 0;
+  background: var(--wn-shell-blue);
+  color: white;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.wn-portal-shell .notice,
+body.wn-portal-shell .status {
+  padding: 13px 14px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+body.wn-portal-shell .notice.ok,
+body.wn-portal-shell .status.ok {
+  background: var(--wn-shell-success);
+  color: var(--wn-shell-success-text);
+  border: 1px solid #bfe9ce;
+}
+body.wn-portal-shell .notice.warning,
+body.wn-portal-shell .status.err {
+  background: var(--wn-shell-warning);
+  color: var(--wn-shell-warning-text);
+  border: 1px solid #f1dca4;
+}
+body.wn-portal-shell .content,
+body.wn-portal-shell .wrap,
+body.wn-portal-shell main > .content,
+body.wn-portal-shell .portal-content {
+  padding: 22px 30px 50px;
+}
+@media (max-width: 1100px) {
+  body.wn-portal-shell .metrics { grid-template-columns: repeat(2, 1fr) !important; }
+}
+@media (max-width: 750px) {
+  body.wn-portal-shell .sidebar,
+  body.wn-portal-shell .wn-sidebar,
+  body.wn-portal-shell aside[class*="sidebar"] {
+    position: static !important;
+    width: auto !important;
+    max-height: 220px !important;
+    padding: 12px !important;
+  }
+  body.wn-portal-shell .menu,
+  body.wn-portal-shell .wn-menu,
+  body.wn-portal-shell nav[aria-label*="Μενού"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.wn-portal-shell .shell,
+  body.wn-portal-shell .wn-shell,
+  body.wn-portal-shell main,
+  body.wn-portal-shell .main-shell {
+    margin-left: 0 !important;
+  }
+  body.wn-portal-shell .hero,
+  body.wn-portal-shell .wn-hero {
+    margin: 15px 12px 0;
+    padding: 25px 20px;
+  }
+  body.wn-portal-shell .content,
+  body.wn-portal-shell .wrap,
+  body.wn-portal-shell .portal-content {
+    padding: 15px 12px;
+  }
+}
+@media (max-width: 420px) {
+  body.wn-portal-shell .metrics { grid-template-columns: 1fr !important; }
+}

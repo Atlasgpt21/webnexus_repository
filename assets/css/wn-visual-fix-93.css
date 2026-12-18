@@ -1,0 +1,54 @@
+/* WebNexus Stage 9.3 — unified light Admin palette. Presentation only. */
+body.wn-unified .wn-content{color:#14264b!important}
+/* Legacy dark containers: explicit light surfaces, not dark-theme text. */
+body.wn-unified .wn-content :is(.r13-status-grid>article,.r16-kpis>article,.r17-attention-grid>*,.beta-kpis>*,.finance-kpis>*,.health-grid>*,.health-card,.pricing-summary>*,.pricing-grid>.pricing-card,.hpf-kpis>*,.hpf-kpi,.club360-kpis>*,.provider-grid>div,.notification-item,.ops-status-row,.provider-status-row,.finance-status,.finance-equation,.finance-empty,.finance-section,.finance-table-wrap,.pricing-verification,.pricing-sync,.pricing-new,.pricing-add,.pricing-list-head,.pricing-toolbar,.pricing-manager,.pricing-content,.beta-warning,.hpf-safe,.hpf-panel,.hpf-panel-body,.hpf-package-card,.hpf-empty,.hpf-table-wrap,.hpf-shell,.hpf-infra,.provider-note,.health-summary,.health-actions,.r17-attention,.r17-lookup,.r17-search-results,.r17-verified,.r17-aade-state,.r13-fin,.r13-lifecycle,.r13-complete,.r17-form,.r17-two>article,.r17-three>article,.r13-two>article,.beta-modules>a,.beta-modules>article){background:#fff!important;color:#14264b!important;border:1px solid #dce6f4!important;box-shadow:0 5px 22px rgba(20,52,100,.045)!important}
+/* Never override the deliberately blue hero. */
+body.wn-unified .wn-content :is(.wn-titlebar,.hero,.hero-banner){background:linear-gradient(105deg,#0b2857,#1457ae)!important;color:#fff!important}
+body.wn-unified .wn-content :is(.wn-titlebar,.hero,.hero-banner) :is(h1,h2,h3,strong){color:#fff!important}
+body.wn-unified .wn-content :is(.wn-titlebar,.hero,.hero-banner) :is(p,small,span){color:#dbeaff!important}
+/* Nested content and KPI typography from legacy dark UI. */
+body.wn-unified .wn-content :is(.r13-status-grid,.r16-kpis,.r17-attention-grid,.beta-kpis,.finance-kpis,.health-grid,.pricing-summary,.pricing-grid,.hpf-kpis,.club360-kpis,.provider-grid) :is(strong,b,h2,h3){color:#14264b!important;text-shadow:none!important}
+body.wn-unified .wn-content :is(.r13-status-grid,.r16-kpis,.r17-attention-grid,.beta-kpis,.finance-kpis,.health-grid,.pricing-summary,.pricing-grid,.hpf-kpis,.club360-kpis,.provider-grid) :is(small,span,p){color:#607695!important}
+body.wn-unified .wn-content :is(.notification-item,.health-card,.hpf-panel,.hpf-shell,.pricing-card,.finance-section,.provider-grid>div,.r17-attention,.beta-warning,.provider-note) :is(strong,b,h2,h3,h4){color:#14264b!important;text-shadow:none!important}
+body.wn-unified .wn-content :is(.notification-item,.health-card,.hpf-panel,.hpf-shell,.pricing-card,.finance-section,.provider-grid>div,.r17-attention,.beta-warning,.provider-note) :is(p,small,span){color:#617694!important}
+body.wn-unified .wn-content :is(.notification-item,.health-card,.hpf-panel,.hpf-shell,.pricing-card,.finance-section,.provider-grid>div,.r17-attention,.beta-warning,.provider-note) a{color:#155bd2!important}
+body.wn-unified .wn-content .notification-item{display:flex;flex-direction:column;gap:6px;border-left:4px solid #d1e1fa!important;margin:0 0 10px;padding:16px!important;border-radius:12px!important;text-decoration:none}
+body.wn-unified .wn-content .notification-item.warning{border-left-color:#d97706!important}
+body.wn-unified .wn-content .notification-item.danger{border-left-color:#c62828!important}
+body.wn-unified .wn-content :is(.hpf-shell,.hpf-panel,.hpf-panel-body){min-height:0!important}
+body.wn-unified .wn-content .hpf-shell{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.wn-unified .wn-content :is(.hpf-table,.pricing-table,.finance-table){background:#fff!important;color:#14264b!important}
+body.wn-unified .wn-content :is(.hpf-table,.pricing-table,.finance-table) :is(th,td){color:#14264b!important}
+/* Statuses are semantic: no near-black pills. */
+body.wn-unified .wn-content :is(.r13-badge,.r17-status,.watch-status,.wn-status-badge,.hpf-status,.domain-status,.finance-status,.asset-status,.hc-status){background:#e8f1ff!important;color:#174c9a!important;border:1px solid #c9dcfa!important;border-radius:999px!important;font-weight:750!important;text-shadow:none!important;box-shadow:none!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="success"]{background:#15803d!important;border-color:#15803d!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="danger"]{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="warning"]{background:#b45309!important;border-color:#b45309!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="neutral"]{background:#52627b!important;border-color:#52627b!important;color:#fff!important}
+body.wn-unified .wn-content .wn-status-badge[data-wn-state="info"]{background:#185abc!important;border-color:#185abc!important;color:#fff!important}
+/* Existing explicit state classes. */
+body.wn-unified .wn-content :is(.status-active,.status-paid,.status-completed,.status-success,.status-enabled,.status-ready){background:#15803d!important;border-color:#15803d!important;color:#fff!important}
+body.wn-unified .wn-content :is(.status-inactive,.status-failed,.status-disabled,.status-cancelled,.status-suspended){background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+/* Shared form actions, alerts and auxiliary controls. */
+body.wn-unified .wn-content :is(.beta-warning,.provider-note,.hpf-safe){padding:14px 17px!important;border-radius:12px!important}
+body.wn-unified .wn-content :is(.hpf-btn.primary,button.primary,.btn-primary){background:#1264f5!important;color:#fff!important;border-color:#1264f5!important}
+body.wn-unified .wn-content :is(.health-actions,.infra-actions,.hpf-actions){background:transparent!important;border:0!important;box-shadow:none!important}
+body.wn-unified .wn-content :is(.pricing-pagination,.pricing-toolbar,.finance-filter){color:#14264b!important}
+body.wn-unified .wn-content :is(.pricing-pagination,.pricing-toolbar,.finance-filter) button{color:#fff}
+body.wn-unified .wn-content :is(.hpf-panel,.hpf-package-card,.pricing-card,.health-card,.finance-section){border-radius:14px!important}
+/* Make standalone club site dashboard match the shared shell instead of a dark full-height block. */
+body.wn-unified .wn-content .hpf-shell :is(.hpf-kpi,.hpf-panel,.hpf-safe,.hpf-table-wrap){background:#fff!important;color:#14264b!important}
+body.wn-unified .wn-content .hpf-shell :is(.hpf-kpi,.hpf-panel) :is(strong,b,h2,h3){color:#14264b!important}
+@media(max-width:800px){body.wn-unified .wn-content :is(.r13-status-grid,.r16-kpis,.finance-kpis,.health-grid,.hpf-kpis){grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}
+/* Legacy admin-wrap screens (including HPF Club Sites) had a dark full-page wrapper. */
+body.wn-unified .wn-content :is(.admin-wrap,.admin-content,.security-content,.beta-content,.finance-content,.pricing-content){background:transparent!important;color:#14264b!important;min-height:0!important;max-width:none!important;width:auto!important;box-shadow:none!important}
+body.wn-unified .wn-content .admin-wrap{padding:0!important;margin:0!important;border:0!important}
+body.wn-unified .wn-content .admin-wrap>.admin-header{display:none!important}
+body.wn-unified .wn-content .admin-wrap>.admin-content{padding:0!important;margin:0!important}
+body.wn-unified .wn-content .admin-grid>article{background:#fff!important;color:#14264b!important;border:1px solid #dce6f4!important;border-radius:13px!important;box-shadow:0 5px 22px rgba(20,52,100,.045)!important}
+body.wn-unified .wn-content .admin-grid>article :is(strong,b){color:#14264b!important}
+body.wn-unified .wn-content .admin-grid>article :is(small,span){color:#607695!important}
+body.wn-unified .wn-content .security-note{background:#f0f7ff!important;color:#21436d!important;border:1px solid #d1e3fa!important;border-radius:12px!important}
+body.wn-unified .wn-content .security-note :is(strong,small,span){color:#21436d!important}
+body.wn-unified .wn-content :is(.primary-btn,.hpf-btn.primary){background:#1264f5!important;color:#fff!important;border-color:#1264f5!important}
+body.wn-unified .wn-content :is(.r13-badge,.r17-status,.hpf-status,.hc-status,.asset-status,.domain-status){padding:6px 11px!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:65px}

@@ -1,0 +1,14 @@
+{
+  "name": "webnexus/guest-offer-mail-deps",
+  "description": "Isolated SMTP dependency for the guest-offer mail integration",
+  "require": {
+    "php": ">=8.1",
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.1.0"
+    }
+  }
+}

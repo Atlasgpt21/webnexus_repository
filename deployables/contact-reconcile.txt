@@ -1,0 +1,27 @@
+IPHOST EXISTING BUSINESS CONTACT RECONCILIATION / 20261029-1
+
+Back up existing files, then extract the ZIP at the Portal root with paths.
+No SQL migration. Open /admin/iphost-contact-reconcile.php as administrator.
+Inspect customer 19 / contact 141419. Inspection performs GET only.
+The package also includes the related business-name limit guard and its admin
+message; a separate upload of the prior name-limit package is not required.
+
+Binding requires a 10-minute session preview, CSRF, typed contact ID,
+explicit company-form attestation and operator evidence. A second GET and
+current profile hash check precede a SERIALIZABLE local transaction.
+InnoDB, active admin, unchanged profile, no competing binding/legacy attempt,
+and uncertain/null-ID/HTTP-422 ledger state are mandatory.
+Binding and mandatory audit commit together. Original failure/hash retained
+in audit. No provider POST/PUT, retry, domain creation or payment operation.
+
+The API comparator only corroborates ID, email, address, city, postcode,
+trade name and tax ID. Other exposed fields must match when present.
+Absent company/phone/country/international fields require actual inspection
+of the official company form; they are NOT automatically certified.
+This explicit manual reconciliation sets the existing ledger to synced with
+the current payload hash, so unchanged future profile saves do not create
+another contact. Changed business profiles retain the existing review gate.
+
+Customer 19's manually created contact is 141419. Do not create it again.
+After binding, reload /admin/iphost-contact-sync-status.php?id=19 and verify
+synced/contact_id=141419. This does not authorize or complete a domain order.

@@ -1,0 +1,30 @@
+/* WebNexus · Quote email mockup (CSP-safe, external) */
+body.wnmail-page{margin:0;background:#eef2f8;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0f2140;padding:28px 14px}
+.wnmail{max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -28px rgba(15,33,64,.4);border:1px solid #e6ecf6}
+.wnmail .accent{height:6px;background:linear-gradient(90deg,#1264f5,#00bfe8 55%,#7458ff)}
+.wnmail .inner{padding:34px 36px}
+.wnmail .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.wnmail .brand{font-size:20px;font-weight:900;color:#1264f5;letter-spacing:-.5px}
+.wnmail .brand small{display:block;font-size:10px;font-weight:700;letter-spacing:2px;color:#6b7a93;margin-top:2px}
+.wnmail .kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#1264f5;margin-top:26px}
+.wnmail h1{font-size:30px;font-weight:850;letter-spacing:-.8px;margin:6px 0 4px;color:#0f2140}
+.wnmail .meta{display:flex;gap:26px;margin:14px 0 4px}
+.wnmail .meta small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#6b7a93;font-weight:700}
+.wnmail .meta b{font-size:14px;color:#0f2140}
+.wnmail .hello{margin:24px 0 6px;font-size:15px;color:#33475f}
+.wnmail table.items{width:100%;border-collapse:collapse;margin:18px 0}
+.wnmail table.items th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#6b7a93;text-align:left;padding:10px 8px;border-bottom:2px solid #0f2140}
+.wnmail table.items th:not(:first-child),.wnmail table.items td:not(:first-child){text-align:right}
+.wnmail table.items td{padding:14px 8px;border-bottom:1px solid #eef2f8;vertical-align:top;font-size:14px}
+.wnmail table.items td b{color:#0f2140}
+.wnmail table.items td .sub{display:block;color:#6b7a93;font-size:11.5px;margin-top:3px}
+.wnmail .totals{display:flex;justify-content:flex-end;margin:8px 0 4px}
+.wnmail .sum{width:300px}
+.wnmail .sumrow{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:#43567a}
+.wnmail .sumrow.total{border-top:2px solid #0f2140;margin-top:6px;padding-top:12px;font-size:21px;font-weight:850;color:#0f2140}
+.wnmail .pay{margin:22px 0 6px;padding:14px 16px;background:#f6f9ff;border:1px solid #e6ecf6;border-radius:12px;font-size:13px;color:#43567a}
+.wnmail .cta{display:block;text-align:center;margin:26px 0 8px}
+.wnmail .cta a{display:inline-block;background:linear-gradient(135deg,#1264f5,#0b4fd0);color:#fff;text-decoration:none;font-weight:800;padding:14px 26px;border-radius:12px;box-shadow:0 12px 24px -10px rgba(18,100,245,.6)}
+.wnmail .foot{border-top:1px solid #eef2f8;margin-top:26px;padding:16px 36px;background:#fafcff;text-align:center;color:#6b7a93;font-size:12px}
+.wnmail .foot b{color:#0f2140}
+.wnmail-note{max-width:600px;margin:16px auto 0;text-align:center;color:#6b7a93;font-size:12.5px}

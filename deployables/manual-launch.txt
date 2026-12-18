@@ -1,0 +1,130 @@
+WEBNEXUS — ADMIN-CONFIRMED BANK PAYMENTS AND DOMAIN REGISTRATION
+Build 20261029-2 / 2026-10-29
+
+PURPOSE
+Temporary human-reviewed operation while awaiting IPHOST terminal API semantics.
+This release does NOT activate Merchant checkout, registrar API Create or cron.
+No real purchase, bank credit confirmation or customer mutation was performed
+while developing/testing this release.
+
+INSTALLATION
+Prerequisite: the already verified webnexus-domain-workflow-20261029 package,
+including its InnoDB tables and exact unique indexes.
+Back up the matching application files AND the database first.
+Extract webnexus-manual-launch-20261029.zip into the Portal directory,
+preserving all paths and replacing matching files.
+
+Uploading SQL files does NOT execute them.
+Preferred: open /admin/bank-transfer-confirmation.php, expand the one-time
+storage installation panel, confirm that you have a backup, and explicitly
+approve creation of the TWO new history tables. This is CSRF/admin protected,
+accepts no arbitrary SQL and reads only the two fixed CREATE files below.
+No bank confirmation or domain submission is triggered by installation.
+DDL is not transactional: if one CREATE succeeds and the next fails, check
+the storage report and re-run after fixing the reported installation error.
+An audit event records successful completion of the installation action.
+
+Alternatively, in phpMyAdmin select the Portal database and import BOTH files:
+  migrations/20261029-bank-transfer-confirmation.sql
+  migrations/20261029-iphost-manual-confirmation.sql
+They only CREATE two new empty InnoDB history tables, IF NOT EXISTS.
+They do not ALTER existing tables, delete data, mark orders paid or enable gates.
+If a table already exists, IF NOT EXISTS does not repair it: follow the admin
+storage checks and investigate any HOLD/error instead of bypassing validation.
+No migration is triggered by GET, ordinary payment/confirmation POST or upload.
+The only application DDL action is the explicitly approved installation POST.
+
+VERIFY BEFORE CUSTOMER OPERATION
+While signed in as administrator, open:
+  /admin/bank-transfer-confirmation.php
+  /admin/iphost-registration.php
+Check PASS for all storage requirements and build 20261029-2 on the registrar
+page. LIVE submission must still read LOCKED. Compare installed file hashes.
+Real hosting concurrency/rollback validation of these new paths remains due;
+the tests below use in-memory PDO, not a MySQL server.
+
+PREREQUISITES FOR A REAL ORDER
+The customer must have a valid Portal account and confirmed registrant snapshot
+with the correct legal identity, contact mapping, period and nameservers.
+Manual payment confirmation does NOT bypass registrant validation or the
+unresolved legal-person handling for the waiting sports association.
+Use a genuine pending_payment / unpaid EUR order. Do not convert a test-paid
+order to LIVE. Creating an admin draft alone does not create its registrant
+snapshot; use the established customer checkout/snapshot flow.
+
+BANK CREDIT WORKFLOW — administrator only
+Open Payments > Confirmation of bank deposit, then enter the order ID.
+Check the payer/order association and ACTUAL CREDIT in the company Revolut.
+Enter each credit's exact EUR amount, credited date, unique company-account
+transaction ID and a short verification note. Do not use the customer-supplied
+payment description as the unique identifier. Do not enter IBANs, credentials,
+card details or customer personal data in notes.
+
+Each bank reference can be recorded only once across all orders. Exact replay
+is idempotent; altered details or assignment to another order are rejected.
+Partial credits accumulate in one bank/live payment row and an immutable
+per-credit history. The order remains pending_payment / partially_paid.
+Only when the sum equals the order total does it become processing / paid.
+These notifications also appear in the customer's dashboard updates section.
+Overpayments, test payments, other payment rows or ANY existing Revolut checkout
+attempt cause a HOLD for separate reconciliation. No automatic charge/capture,
+refund, registrar submission, invoice or accounting export is performed.
+
+The customer dashboard shows partial credits as confirmed deposits, not paid.
+The customer payment page does not offer a card payment of the entire order
+after a partial deposit. Full payment and domain completion are separate events.
+This version supports the company Revolut receiving account only; do not reuse
+the screen for a different bank's overlapping reference namespace.
+
+DOMAIN WORKFLOW — manual submission option
+Open Domains > Guarded registration and load the order.
+The manual route accepts full audited bank settlement OR verified LIVE Merchant
+payment. The automatic API route remains Merchant-only and hard-locked.
+Before any manual registration, use "Reserve for manual submission", typing the
+exact domain and explicitly confirming no prior provider submission exists.
+This binds the matched customer snapshot, validates payment and roles, and
+durably records an uncertain attempt. It does NOT send to IPHOST.
+Never reserve and submit again for a domain that has already been sent.
+An uncertain reservation blocks all subsequent automatic creates.
+
+After reservation, submit ONCE in the IPHOST interface, with the exact approved
+owner/admin/billing customer contact, technical contact 141415, requested period,
+ns1.webnexus.gr / ns2.webnexus.gr and autorenew disabled. Check final cost and
+reseller balance, and obtain the customer's actual purchase approval first.
+If anything is unclear, stop and inspect; do not retry an uncertain order.
+
+DOMAIN WORKFLOW — final human confirmation
+For either a manually reserved attempt or an existing accepted API attempt,
+check actual registration completion in IPHOST, its order-domain relationship,
+customer ownership, period, start date and expiry. success:true or mere domain
+presence alone is not enough.
+Enter the exact domain, IPHOST order ID, domain ID, customer owner contact ID,
+actual dates, evidence/ticket reference and all three explicit attestations.
+Do not confirm a provider rejection or an unverified pending order.
+
+One transaction stores the immutable human confirmation, assigns the active
+domain to the order's customer, records the admin/timestamp and audit event,
+and creates an internal Portal notification. Failure rolls back ALL changes.
+Existing/conflicting domain records are never overwritten.
+Only an entirely confirmed domain-registration-only order becomes
+completed / provisioned. Mixed orders remain processing for their other items.
+Exact confirmation replay creates no second domain or notification.
+Evidence stays labelled HUMAN; it never sets the legacy API verified_at field
+or invents provider status semantics. Original attempt observations stay intact.
+No email delivery is claimed; notifications are database records inside Portal.
+
+SAFETY AND LIMITATIONS
+New records have no edit/delete action. Corrections, refunds, overpayments and
+ownership conflicts require a separately audited resolution, not overwriting.
+Notes should reference evidence retained securely in your company records;
+this feature does not upload documents or verify the truth of a human claim.
+All mutation endpoints require admin auth and CSRF; services recheck active admin.
+Bank and domain actions serialize local validation and require InnoDB/uniques.
+No local transaction can atomically include an external IPHOST registration.
+
+VALIDATION
+56 transactional human-workflow fixture checks, 21 rendered UI/installer checks,
+plus 126 earlier dispatcher/registration/contact-link checks and PHP lint.
+No production SQL or provider/payment write was used in those tests.
+After installing, verify real storage checks, then perform a separately approved
+controlled real order before advertising unattended automatic sales.

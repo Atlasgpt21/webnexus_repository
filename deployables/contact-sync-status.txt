@@ -1,0 +1,34 @@
+IPHOST CONTACT SYNC STATUS / 20261029-1
+
+Extract webnexus-contact-sync-status-20261029.zip into the Portal root,
+preserving paths. No existing runtime files are replaced, no SQL is needed.
+Open /admin/iphost-contact-sync-status.php?id=19 as authenticated administrator.
+
+The page reads only local customer existence and the automatic-contact ledger.
+No provider request, contact creation/update, retry or database mutation occurs.
+Only fixed states, validated numeric contact ID, timestamps and allowlisted
+failure classifications are displayed. Raw provider/error messages and personal
+profile values are not displayed. Unknown errors require server-log inspection.
+This diagnostic is not a resolution and cannot certify remote creation.
+
+BUSINESS NAME LIMIT / 20261029-2
+Deploy webnexus-iphost-business-name-limit-20261029.zip preserving paths.
+Back up existing files first. No SQL or ledger reset is included.
+
+One explicitly approved submission through the official IPHOST company form
+returned HTTP 422: fullname and int_fullname must not exceed 60 characters.
+The current customer's full names exceed that limit. No contact was created
+by that submission. No further attempt was made.
+
+Automatic contact sync now checks business name and int_name lengths before
+starting a transaction or contacting IPHOST. It returns an explicit review
+status and logs only customer ID, not profile values. The admin save message
+explains the limit. Other callers retain their existing pending-sync notices.
+Official AADE/customer data and local creation validation remain unchanged.
+Existing uncertain/sending locks and contact bindings are never reset.
+Payload ordering/hashes for valid names are unchanged.
+
+This guard does NOT resolve the existing customer. IPHOST must confirm an
+acceptable legal-owner representation for the long official company name.
+Do not truncate, substitute the trade name/officer, or retry by clearing the
+ledger. Provider-approved naming and explicit reconciliation are still needed.

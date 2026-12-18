@@ -1,0 +1,124 @@
+IPHOST API AUTOMATIC SUBMISSION / 20261029-3
+
+READONLY OUTCOME DIAGNOSTICS / 20261029-3
+admin/iphost-automation.php now displays the original outcome state, HTTP
+status, provider order ID and observation timestamp alongside each queue job.
+The LEFT JOIN uses numeric order_item_id, not domain collation comparisons.
+Missing values display NOT_RECORDED; they are not interpreted as rejection.
+This view does not call the provider, alter outcomes, retry, or expose tokens
+or raw provider response bodies. Existing transports did not retain response
+bodies; uploading this page cannot recover a previously discarded body.
+HTTP status alone is not proof of purchase, failure or safety to retry.
+For uncertain outcomes reconcile the exact domain/time with IPHOST support.
+
+COLLATION HOTFIX / 20261029-2
+The worker's three cross-table domain comparisons explicitly use
+utf8mb4_unicode_ci on both operands. This supports existing utf8mb4 tables
+whose defaults differ (including MariaDB utf8mb4_uca1400_ai_ci), while
+preserving case-insensitive duplicate exclusion. No schema conversion,
+queue reset, payment change or retry is required.
+Upload includes/iphost-registration-automation.php to replace the same file.
+Do not reinstall the migration or delete existing queue/outcome rows.
+Check the next normal cron output and the admin queue. --check only validates
+storage/settings and does not execute candidate discovery.
+If a job is held/uncertain/dispatching, reconcile it; do not re-enroll it.
+This fix does not itself call IPHOST, but an enabled cron can process queued
+jobs as soon as the corrected file is deployed.
+
+USER-APPROVED POLICY
+Full verified domain payment -> queue -> one API POST /domain via scheduled CLI.
+Payment can be audited admin-confirmed bank credits/receipt allocations or
+verified LIVE Merchant settlement. Partial/test/paid-flag-only is insufficient.
+Customer confirmed IPHOST support has enabled card charging for API orders.
+No card data enters Portal; no card-charge endpoint or browser checkout scraping.
+Actual provider billing is handled by IPHOST under the account agreement.
+
+DEPLOYMENT IS NOT ACTIVATION
+Back up code and DB. Upload complete ZIP to Portal root, preserving paths.
+Visit /admin/iphost-automation.php (Domains > Automatic API purchases).
+Install the fixed queue migration after backup; every storage check must PASS.
+Installer accepts only the SHA256-pinned CREATE TABLE, normalizing BOM/newlines.
+It does NOT alter old outcomes, make purchases or enable the queue.
+Required existing tables/helpers come from previous domain/payment packages.
+
+SCHEDULER REQUIRED
+Use the hosting server's PHP executable and absolute Portal path, not Windows
+development paths. First run the readonly storage check:
+  /path/to/php /absolute/portal/cli/iphost-registration-auto.php --check
+Expect check_passed true and provider_called false; this does not buy anything.
+Then schedule every minute:
+  /path/to/php /absolute/portal/cli/iphost-registration-auto.php
+Before activation this fails explicitly as disabled. Configure cron error
+notifications/log retention. Each run processes at most 10 queue jobs and scans
+at most 10 fully paid candidates. GET_LOCK prevents overlapping cron workers;
+atomic per-row claims prevent duplicate sends even without that advisory lock.
+The CLI returns 404 over HTTP. There is NO public cron HTTP endpoint.
+Merchant settlement release gates remain unchanged; this package does not
+enable card checkout/settlement if those separate features are locked.
+
+EXPLICIT ACTIVATION
+After the --check succeeds and cron is configured, approve the two statements
+and enable automation on the admin page. It affects newly CREATED order items
+after first activation only. Earlier unpaid/paid/test/history orders are NOT
+silently swept. Pause/resume preserves the original item cutoff.
+Cron picks paid domain items regardless of bank or verified Merchant origin;
+custom construction, hosting, renewal and transfer are NOT submitted.
+No need for a second checkout or a browser left open after this setup.
+
+ORDER 4 / ITEM 36 / kentavrossports.gr
+Already has a MANUAL_RESERVED_NOT_SUBMITTED reservation. Do not delete it.
+Do NOT complete the IPHOST browser cart in parallel.
+Check IPHOST order/domain history first: no order or registration submitted.
+Only after that, use explicit existing-order enrollment with order4/item36 and
+the not-submitted attestation. This is approval for a real upcoming API purchase.
+The service verifies: original state uncertain, no HTTP observation/provider ID,
+no observed_at, mandatory manual_reserved audit, matching original payload hash,
+full current payment evidence and matching current registrant/contact.
+The old outcome row remains. A separate immutable queue entry and mandatory
+manual_to_api_approved audit authorize exactly one transport claim.
+Any evidence of an observed/other uncertain attempt is blocked, never reset.
+Uploading, installing or enabling alone does not enroll this existing order.
+
+BEFORE EVERY SEND
+Exact current snapshot, nameservers, contacts, duration, currency, active
+customer identity binding and full payment proof are checked again.
+Stored supplier cost must match local catalog quote for the exact period.
+Fresh provider availability must confirm the same single domain.
+CAUTION: local catalog comparison is NOT a live binding supplier quote.
+IPHOST POST /domain exposes no documented max-charge field; this package does
+not pretend to enforce a remote card-charge ceiling or API billing guarantee.
+Contact IPHOST if the reported account funding behavior differs.
+Autorenew remains explicitly OFF.
+The reservation, queue transport timestamp and mandatory audit commit BEFORE
+network Create. The network request runs outside DB transactions.
+The legacy execute() gate stays locked; only opted-in queue transport is released.
+
+OUTCOMES / NO BLIND RETRIES
+queued: awaits worker.
+dispatching: claimed; if old/stuck, inspect provider and local history.
+submitted_unverified: success+provider order ID captured; NOT proof of completed
+registration. Domain is NOT marked active or order completed based on this.
+uncertain: unknown response/timeout; NEVER automatic retry.
+held: preflight/storage/persistence issue; review, do not delete/requeue blindly.
+Enrollment preflight failures become durable held rows to avoid starving later
+orders. Failures are logged and surfaced in queue plus nonzero CLI exit status.
+No self-service retry/reset button is included. Disabling prevents new claims;
+a transport whose durable claim already committed can still finish.
+
+COMPLETION LIMITATION
+This release automates submission/purchase request, not final registrar status
+certification. IPHOST terminal order contract is not documented in available
+API material. Existing readonly reconciliation and human final attestation are
+preserved. Never invent completion states, registration dates or expiry dates.
+Follow the control page to verify actual provider order/domain/owner/dates before
+final local activation. Automatic fully-verified completion requires documented
+provider terminal evidence and is not claimed by this package.
+
+VALIDATION
+Mocked PDO/transport tests cover bank/Merchant proofs, old-order exclusion,
+automatic discovery, manual transition, payload/cost/availability checks,
+mandatory audits, no retry after timeouts/malformed responses and pause.
+No real provider POST or company-card charge was performed in development.
+Real MySQL concurrency, hosting scheduler, API card billing and actual domain
+registration remain production acceptance checks. Keep release disabled until
+the operator completes setup and explicitly accepts actual purchases.

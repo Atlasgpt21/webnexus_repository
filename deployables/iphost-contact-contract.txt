@@ -1,0 +1,80 @@
+WEBNEXUS — IPHOST CONTACT CONTRACT ALIGNMENT
+2026-10-28
+
+Upload all files in this bundle, preserving paths. No DB migration.
+Deployment does not itself call IPHOST or recreate deleted customers.
+Back up current files first. Remove temporary cleanup executors after cleanup
+verification; they are not part of this package.
+
+Changed runtime surfaces:
+  includes/iphost-contact-payload.php (new shared pure payload/response helper)
+  includes/wn-iphost-auto-sync.php
+  includes/wn-customer360-shared.php
+  admin/customer.php
+  customer-register.php
+  customer-profile.php
+  customer-verify.php
+  assets/wn-customer360-v28.js
+
+Documentary basis:
+User supplied IPHOST POST /contact documentation, example request/response,
+and individual/business manual creation form screenshots.
+No live provider request was performed while implementing or testing.
+
+Implemented:
+- Individual surname mandatory; business surname optional in browser, server
+  registration/profile validation, admin validation and final API payload.
+- Company/legal organization required for business. Existing AADE verification
+  policy for self-service business accounts remains unchanged; do not remove
+  accounting verification merely because provider tax fields are optional.
+- Complete address/city/region/postcode and mapped country before submission.
+  UI required fields match. Region fallback only uses existing verified pairs.
+- International fields regenerated server-side, checked for Latin letters,
+  marks, numbers, punctuation/spaces. Unsupported scripts/controls are blocked,
+  not silently stripped. Posted Latin preview overrides are not trusted.
+- Required fixed provider host, Bearer, JSON headers, no redirect following
+  and TLS verification preserved. Malformed JSON responses fail explicitly.
+- At least one phone/mobile; fax-only does not qualify. JSON arrays, format
+  +country.number and per-list bounds validated. Existing phone UX retained.
+- Strict success=true and positive integer/string contact_id from the
+  documented create response. Generic id/nested undocumented response
+  fallbacks no longer silently qualify as a created contact.
+- New contact_id durably saved while still sending, BEFORE read-back GET.
+  If GET fails, keep ID and uncertain state. Never automatically repeat POST.
+  If persistence itself fails, quarantine without retry; provider ID may need
+  manual recovery. Do not claim a DB/API operation can be globally atomic.
+- Final conditional UPDATE must affect exactly one row before returning synced.
+- Legacy fallback name splitting corrected when first name is already present
+  but surname is absent. Existing valid payload field ordering is preserved
+  to avoid changing payload hashes and unintended PUT for unchanged profiles.
+- Admin and email verification now state explicitly when IPHOST sync is pending.
+  Admin form warns that saving invokes provider create/update, not local-only.
+
+BUSINESS SEMANTICS CORRECTION — 2026-10-29:
+Read-only inspection of the authenticated IPHOST manual company form confirmed:
+  name/int_name = legal company name/international form;
+  organization/int_organization = trade name/international form.
+Business surname fields are omitted. Officer names remain local to the account.
+Both company and trade name are required; neither is silently copied as fallback.
+The earlier implementation described above is superseded by this correction.
+See iphost-business-mapping.txt for the full updated behavior and safeguards.
+Existing business contacts with changed hashes are held for explicit review,
+not silently updated. The legacy admin business PUT page is also blocked.
+Individual GET/PUT/GET flow is retained. The supplied create docs and manual
+form do not certify PUT, or GET fullname semantics for companies.
+
+Operational caution:
+Verification of a new customer's email and saving an existing profile can
+create a REAL IPHOST contact. There is no sandbox contact mutation in this
+package. Deleting the local binding never deletes the provider's old contact.
+Do not register again solely as a diagnostic, and never retry sending/uncertain
+states by clearing the ledger. Match/reconcile existing external contacts first.
+No payment/domain release gates were changed.
+
+Validation:
+PHP lint of every shipped PHP file.
+Pure payload/validation tests, mocked execution of the actual sync function,
+and local browser tests of both actual customer and admin editor functions.
+No production DB writes, credentials, real contact creation, PUT or deletion
+were used in tests. Production deployment and a separately approved provider
+verification remain outstanding.

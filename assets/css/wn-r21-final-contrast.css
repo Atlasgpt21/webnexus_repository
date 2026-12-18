@@ -1,0 +1,24 @@
+/* R21.2 visual stabilization. Scoped to the eight R21 admin pages only. */
+body.wn-r21{font-size:14px!important;color:#172e51!important;background:#f3f6fc!important}
+body.wn-r21 .wn22-hero{margin-bottom:22px!important}
+body.wn-r21 .wn22-intro{font-size:13px!important;color:#526985!important;line-height:1.65!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card){color:#183152!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table{background:#fff!important;color:#183152!important;opacity:1!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table tbody,
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table tr,
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td{color:#172f53!important;opacity:1!important;filter:none!important;text-shadow:none!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td :is(a,strong,b,span){opacity:1!important;filter:none!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td a{color:#1159bd!important;font-weight:750!important;text-decoration:none}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td strong{color:#0c2e60!important;font-weight:800!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td small{display:block;color:#60748f!important;opacity:1!important;font-size:11px!important;line-height:1.55!important;margin-top:3px}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table thead th{background:#eef4fc!important;color:#314d72!important;font-size:11px!important;font-weight:800!important;border-bottom:1px solid #dce7f5!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table tbody tr:nth-child(even){background:#f8faff!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table tbody tr:hover{background:#edf5ff!important}
+body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table td,body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card) table th{padding:14px 13px!important;vertical-align:middle!important;line-height:1.5!important;border-bottom:1px solid #e7edf7!important}
+body.wn-r21 .beta-table .r13-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#e7f1ff!important;color:#104e9e!important;border:1px solid #c7dcf8!important;border-radius:99px!important;font-size:11px!important;font-weight:800!important;padding:5px 10px!important;white-space:nowrap!important}
+body.wn-r21 .wn22-table-scroll{overflow-x:auto!important;max-width:100%!important;scrollbar-color:#afc4e2 #edf3fc}
+body.wn-r21 .wn22-table-scroll table{min-width:880px!important;table-layout:auto!important}
+body.wn-r21 :is(input,select,textarea){color:#173355!important;background:#fff!important;border-color:#cad9ed!important}
+body.wn-r21 :is(input,select,textarea)::placeholder{color:#6e829d!important;opacity:1!important}
+body.wn-r21 :is(.wn22-kpis,.finance-kpis,.pricing-summary,.renewal-stats,.beta-kpis) strong{opacity:1!important}
+@media(max-width:760px){body.wn-r21 .wn22-table-heading{padding:18px 15px 8px!important}body.wn-r21 .wn22-table-scroll{padding:0 9px 12px!important}body.wn-r21 :is(.panel,.beta-table,.finance-section,.pricing-table-wrap,.renewal-list,.security-card){padding:14px!important}}

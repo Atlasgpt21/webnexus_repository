@@ -1,0 +1,38 @@
+/* WebNexus R21 — visual layer only; no business logic or integrations changed. */
+:root{--r21-navy:#081c3b;--r21-blue:#1465ed;--r21-ink:#12294d;--r21-border:#dce7f6;--r21-bg:#f2f6fd;--r21-shadow:0 14px 40px rgba(18,48,99,.075)}
+body.wn-r21{background:var(--r21-bg);color:var(--r21-ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wn-r21 :is(.security-content,.admin-content){max-width:1500px;margin-left:auto;margin-right:auto}
+.wn-r21 .security-top{background:linear-gradient(110deg,#081b3b,#153f83 65%,#1761c8)!important;box-shadow:0 5px 25px #0b28502b}
+.wn-r21 .security-content>.eyebrow,.wn-r21 .admin-content>.eyebrow{font-size:11px;letter-spacing:.19em;font-weight:800;color:#1e65c7;margin-top:20px}
+.wn-r21 .security-content>h1,.wn-r21 .security-content>.security-lead{position:relative;z-index:1}
+.wn-r21 .security-content>h1{margin:18px 0 0!important;padding:42px 44px 5px!important;color:#fff!important;background:linear-gradient(105deg,#0b234c,#164e9b 68%,#1769cc)!important;border-radius:20px 20px 0 0;font-size:clamp(28px,3vw,39px)!important;letter-spacing:-.045em;box-shadow:0 15px 36px #123f8b24}
+.wn-r21 .security-content>.security-lead{margin:0 0 26px!important;padding:7px 44px 38px!important;color:#dceaff!important;background:linear-gradient(105deg,#0b234c,#164e9b 68%,#1769cc)!important;border-radius:0 0 20px 20px;line-height:1.7;box-shadow:0 15px 36px #123f8b24}
+.wn-r21 .security-content>h1:before{content:'WEBNEXUS  /  ADMIN WORKSPACE';display:block;font-size:10px;letter-spacing:.2em;color:#9fcaff;font-weight:800;margin-bottom:11px}
+.wn-r21 :is(.panel,.security-card,.health-card,.finance-kpis article,.pricing-summary>div,.renewal-stats>*,.admin-grid>article,.beta-kpis>*,.beta-modules>article,.r17-attention-grid>*){border:1px solid var(--r21-border)!important;border-radius:17px!important;box-shadow:var(--r21-shadow)!important;transition:box-shadow .2s,transform .2s,border-color .2s;background-clip:padding-box}
+.wn-r21 :is(.health-card,.finance-kpis article,.pricing-summary>div,.renewal-stats>*,.admin-grid>article,.beta-kpis>*,.beta-modules>article):hover{transform:translateY(-2px);box-shadow:0 18px 42px #153d7e20!important;border-color:#bad3fa!important}
+.wn-r21 :is(.finance-kpis,.pricing-summary,.renewal-stats,.admin-grid,.beta-kpis){gap:14px!important}
+.wn-r21 :is(.finance-kpis article,.pricing-summary>div,.admin-grid>article,.beta-kpis>article){padding:23px!important;background:#fff!important}
+.wn-r21 :is(.finance-kpis article,.pricing-summary>div,.admin-grid>article,.beta-kpis>article) small{font-size:10px;letter-spacing:.13em;font-weight:800;color:#6b85ac}
+.wn-r21 :is(.finance-kpis article,.pricing-summary>div,.admin-grid>article,.beta-kpis>article) strong{font-size:clamp(23px,2vw,33px);letter-spacing:-.05em;color:#102c59}
+.wn-r21 :is(.beta-modules>article,.renewal-stats>article){background:linear-gradient(145deg,#0a1c35,#0d3156)!important;color:white!important;border-color:#244668!important;padding:23px!important}
+.wn-r21 :is(.beta-modules>article,.renewal-stats>article) :is(strong,small,span){color:inherit}
+.wn-r21 :is(.security-card,.finance-section,.pricing-table-wrap,.renewal-list,.beta-table,.r17-attention){padding:24px!important;background:#fff!important}
+.wn-r21 :is(.security-card,.finance-section,.pricing-table-wrap,.renewal-list,.beta-table) h2{font-size:20px;letter-spacing:-.035em}
+.wn-r21 :is(table,.wn-table,.pricing-table,.finance-table){width:100%}
+.wn-r21 :is(table,.wn-table,.pricing-table,.finance-table) thead{background:#f0f5fd;color:#29456f}
+.wn-r21 :is(table,.wn-table,.pricing-table,.finance-table) th{padding:14px 12px!important;font-size:11px;letter-spacing:.035em}
+.wn-r21 :is(table,.wn-table,.pricing-table,.finance-table) td{padding:13px 12px!important;border-bottom:1px solid #e8eef8}
+.wn-r21 :is(table,.wn-table,.pricing-table,.finance-table) tbody tr:hover{background:#f4f8ff!important}
+.wn-r21 :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){border:1px solid #d5e2f4;border-radius:10px;min-height:39px;background:#fff}
+.wn-r21 :is(button,.primary-btn,.provider-test){border-radius:10px;font-weight:700}
+.wn-r21 :is(.security-note,.finance-equation,.provider-status-row){border-radius:14px!important}
+.wn-r21 .health-grid{gap:15px!important}.wn-r21 .health-card{padding:24px!important;background:#fff!important}
+.wn-r21 .security-grid{gap:20px!important}.wn-r21 .provider-card-head{padding-bottom:13px;border-bottom:1px solid #e9eff8;margin-bottom:18px}
+.wn-r21 .pricing-table-wrap{overflow-x:auto}.wn-r21 .pricing-list-head{margin-top:25px}
+.wn-r21 .r17-global-search{padding:12px 0}.wn-r21 .r17-attention-grid{gap:12px!important}
+.wn-r21 .renewal-hero{border-radius:18px!important;box-shadow:var(--r21-shadow)}
+.wn-r21 .admin-header{border-radius:18px!important;box-shadow:var(--r21-shadow)}
+.wn-r21 .admin-content .lead{line-height:1.6}
+.wn-r21 .wn-r21-section-tag{margin:20px 0 12px;font-size:11px;letter-spacing:.16em;font-weight:850;color:#2469ca}
+@media(max-width:800px){.wn-r21 .security-content>h1{padding:27px 23px 5px!important}.wn-r21 .security-content>.security-lead{padding:7px 23px 27px!important}.wn-r21 :is(.security-card,.finance-section,.pricing-table-wrap,.renewal-list,.beta-table){padding:15px!important}}
+@media(prefers-reduced-motion:reduce){.wn-r21 *{transition:none!important}}

@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS wn_iphost_manual_confirmations (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ order_id BIGINT UNSIGNED NOT NULL,
+ order_item_id BIGINT UNSIGNED NOT NULL,
+ customer_id BIGINT UNSIGNED NOT NULL,
+ domain VARCHAR(253) NOT NULL,
+ provider_order_id VARCHAR(32) NOT NULL,
+ provider_domain_id VARCHAR(32) NOT NULL,
+ owner_contact_id VARCHAR(32) NOT NULL,
+ registered_at DATE NOT NULL,
+ expires_at DATE NOT NULL,
+ evidence VARCHAR(2000) NOT NULL,
+ confirmed_by BIGINT UNSIGNED NOT NULL,
+ confirmed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_manual_item (order_item_id),
+ UNIQUE KEY uq_manual_domain (domain),
+ UNIQUE KEY uq_manual_provider_order (provider_order_id),
+ UNIQUE KEY uq_manual_provider_domain (provider_domain_id),
+ KEY idx_manual_order (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,44 @@
+CUSTOMER PAYMENT PAGE: PRODUCTION / SANDBOX SEPARATION
+
+Back up existing files, then upload the following four files:
+  includes/r22-customer-payment-mode.php (new helper; upload first)
+  assets/js/wn-customer-payment-production.js (new browser script)
+  api/v1/payments/revolut-confirm-production.php
+  customer-pay-order.php
+
+Prerequisites: the previously installed checkout, storage helper, production
+client, settlement coordinator and reconciliation gates must remain installed.
+No private files, activation switches, schema or credentials are changed here.
+
+Routing is based on the exact server request hostname, NOT query parameters:
+  portal.webnexus.gr: production UI, only when checkout AND reconciliation gates pass.
+  staging-portal.webnexus.gr: existing Sandbox UI unchanged.
+  Other hostnames: payment unavailable.
+
+With the current release locks, a client's unpaid order on the production
+hostname must display electronic payments unavailable, with NO Sandbox calls,
+NO production payment script and NO provider order creation.
+Do not enable flags to test the open UI in production.
+An authenticated client can check their OWN existing unpaid order using:
+  https://portal.webnexus.gr/customer-pay-order.php?order_id=THEIR_ORDER_ID
+Do not create a real order or charge merely to perform this locked check.
+If no suitable client order exists, defer the hosting UI check.
+
+When explicitly released in the future:
+  Page load/return verifies an existing attempt only.
+  A new provider order requires an explicit payment-button click.
+  Start endpoint continues to reserve attempts and reuse pending checkout.
+  Confirm endpoint reports payment_status=paid only on coordinator success.
+  No success is inferred from redirect query, browser return or checkout URL.
+  Browser redirects only to approved HTTPS Revolut hosts, with no userinfo or
+    nonstandard port. No card data is collected by this page.
+  Production API errors do not fall back to Sandbox or create another attempt.
+
+This package does not activate payments, add scheduled reconciliation,
+verify real LIVE delivery, perform concurrent MySQL tests or provision domains.
+The production webhook remains audit-only. Do not treat 12/12 isolated
+transaction tests as a completed LIVE E2E payment.
+
+After recording the successful 12/12 result, remove the temporary admin page:
+  admin/wn-revolut-current-coordinator-tests.php
+Keep its production coordinator dependency. Preserve all private secret files.

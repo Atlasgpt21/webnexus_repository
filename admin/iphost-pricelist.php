@@ -1,0 +1,40 @@
+<?php
+require __DIR__.'/../includes/bootstrap.php';
+require_auth();
+if (!admin()) { http_response_code(403); exit('Forbidden'); }
+$file=__DIR__.'/../data/iphost-reseller-pricelist.csv';
+if (!is_readable($file)) { http_response_code(500); exit('Pricing data missing'); }
+function ip_e($v){return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+function ip_money($v){return $v===null?'—':number_format((float)$v,2,',','.').' €';}
+function ip_value($v){return ($v===''||$v===null||!is_numeric($v))?null:(float)$v;}
+function ip_months($v){if(preg_match('/^\s*(\d+)\s*years?/i',$v,$m))return (int)$m[1]*12;if(preg_match('/^\s*(\d+)\s*months?/i',$v,$m))return (int)$m[1];if(preg_match('/^\s*year\s*$/i',$v))return 12;return null;}
+function ip_tld($product){if(preg_match('/^(\.[^\s]+)(?:\s|$)/u',$product,$m))return mb_strtolower($m[1],'UTF-8');return '';}
+function ip_retail($v,$markup,$vat,$vatMode){if($v===null)return null;$price=$v*(1+$markup/100);return $vatMode==='add'?round($price*(1+$vat/100),2):round($price,2);}
+$markup=max(0,min(500,(float)($_GET['markup']??30)));
+$vat=max(0,min(100,(float)($_GET['vat']??24)));
+$vatMode=($_GET['vat_mode']??'unknown')==='add'?'add':'unknown';
+$q=mb_strtolower(trim((string)($_GET['q']??'')),'UTF-8');
+$filter=($_GET['filter']??'all');if(!in_array($filter,['all','exact','special','missing'],true))$filter='all';
+$fh=fopen($file,'r');$header=fgetcsv($fh);$rows=[];$total=0;$exact=0;$special=0;$missing=0;
+while(($r=fgetcsv($fh))!==false){
+ if(count($r)<7)continue;
+ $total++;$tld=ip_tld($r[0]);$isExact=$tld!==''&&mb_strtolower(trim($r[0]),'UTF-8')===$tld;
+ if($isExact)$exact++;else $special++;
+ $hasMissing=trim((string)$r[2])===''||trim((string)$r[3])==='';if($hasMissing)$missing++;
+ if($q!==''&&mb_strpos(mb_strtolower($r[0],'UTF-8'),$q)===false)continue;
+ if($filter==='exact'&&!$isExact)continue;
+ if($filter==='special'&&$isExact)continue;
+ if($filter==='missing'&&!$hasMissing)continue;
+ $rows[]=[$r,$tld,$isExact];
+}
+fclose($fh);
+?><!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IPHOST Reseller Pricing | WebNexus</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1325;color:#eaf0ff;font:14px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1500px;margin:32px auto;padding:0 22px}h1{font-size:29px;margin:12px 0}h2{font-size:17px;margin:0 0 10px}p{line-height:1.55}.muted,small{color:#aebfda}a{color:#8ec5ff}.note,.panel{background:#17243b;border:1px solid #334761;border-radius:12px;padding:17px;margin:17px 0}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:145px;padding:16px;background:#111d31;border:1px solid #30415c;border-radius:10px}.stat strong{display:block;font-size:24px}.stat span{color:#b8c9df}.fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.fields label{display:grid;gap:5px;color:#d7e5f7}.fields input,.fields select{height:40px;background:#f8fafc;color:#0f172a;border:0;border-radius:7px;padding:8px 10px;max-width:245px}.fields button{height:40px;border:0;background:#397ee9;color:#fff;border-radius:8px;padding:0 19px;cursor:pointer}.tablebox{overflow:auto;border:1px solid #34445e;border-radius:12px}table{border-collapse:collapse;width:100%;min-width:1390px}th,td{padding:11px 12px;border-bottom:1px solid #293b55;text-align:left;white-space:nowrap}th{background:#1d2d48;position:sticky;top:0}tr:nth-child(2n){background:#111f34}.tag{display:inline-block;font-size:11px;padding:3px 7px;border-radius:6px;background:#263b58;color:#cfe3fa}.tag.special{background:#4b3722;color:#ffdfae}.money{font-weight:650}.warning{color:#ffdca1}.sub{font-size:12px;color:#9fb3ce}.scrollhint{font-size:12px;color:#9fb3ce;margin:10px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:850px){.cols{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/assets/css/wn-r22-approved-sidebar.css?v=2301"></head><body>
+<?php require __DIR__.'/../includes/admin-sidebar-r22.php'; ?>
+<main class="wrap"><p><a href="/admin/domain-pricing.php">← Domain Pricing</a> · <a href="/admin/iphost-pricing-reconcile.php">Σύγκριση με κατάλογο WebNexus →</a></p><h1>IPHOST · Reseller pricing</h1><p class="muted">Προσωπικός τιμοκατάλογος IPHOST · <?=count($rows)?> / <?=$total?> εγγραφές · SAFE TEST MODE</p><div class="note"><strong>Ασφαλής προεπισκόπηση.</strong> Καμία εγγραφή στη βάση δεδομένων, καμία μεταβολή τιμών checkout ή παραγγελιών, καμία εντολή IPHOST. Οι τιμές πώλησης είναι ενδεικτικές μέχρι να επιβεβαιωθεί η φορολογική βάση του export.</div>
+<div class="stats"><div class="stat"><strong><?=$total?></strong><span>Συνολικές εγγραφές</span></div><div class="stat"><strong><?=$exact?></strong><span>Απλές εγγραφές κατάληξης</span></div><div class="stat"><strong><?=$special?></strong><span>Ειδικές / περιγραφικές κατηγορίες</span></div><div class="stat"><strong><?=$missing?></strong><span>Εγγραφές χωρίς κόστος κατοχύρωσης ή ανανέωσης</span></div></div>
+<form method="get" class="panel fields"><label>Αναζήτηση προϊόντος<input name="q" value="<?=ip_e($_GET['q']??'')?>" placeholder=".gr, .com, .eu..."></label><label>Κατηγορία<select name="filter"><option value="all" <?=$filter==='all'?'selected':''?>>Όλες</option><option value="exact" <?=$filter==='exact'?'selected':''?>>Απλές καταλήξεις</option><option value="special" <?=$filter==='special'?'selected':''?>>Ειδικές κατηγορίες</option><option value="missing" <?=$filter==='missing'?'selected':''?>>Ελλιπές κόστος</option></select></label><label>Προσαύξηση %<input type="number" name="markup" min="0" max="500" step="0.1" value="<?=ip_e($markup)?>"></label><label>ΦΠΑ %<input type="number" name="vat" min="0" max="100" step="0.1" value="<?=ip_e($vat)?>"></label><label>Χειρισμός ΦΠΑ<select name="vat_mode"><option value="unknown" <?=$vatMode==='unknown'?'selected':''?>>Μη επιβεβαιωμένος — χωρίς προσθήκη</option><option value="add" <?=$vatMode==='add'?'selected':''?>>Υπόθεση: καθαρό κόστος + ΦΠΑ</option></select></label><button type="submit">Υπολογισμός</button></form>
+<div class="cols"><div class="panel"><h2>Πώς υπολογίζεται η προεπισκόπηση</h2><p>Ενδεικτική τιμή = κόστος × (1 + προσαύξηση / 100)<?= $vatMode==='add'?' × (1 + ΦΠΑ / 100)':''?>. Υπολογίζονται ξεχωριστά κατοχύρωση, ανανέωση, μεταφορά, επανακατοχύρωση και αλλαγή ιδιοκτήτη. Δεν εφαρμόζεται εμπορική στρογγυλοποίηση.</p></div><div class="panel"><h2>Προστασία αντιστοίχισης</h2><p>Οι περιγραφικές κατηγορίες (π.χ. <strong>.gr 2 latin chars</strong>) δεν αντιστοιχίζονται αυτόματα στο γενικό <strong>.gr</strong>. Κενή τιμή σημαίνει <strong>μη διαθέσιμο κόστος</strong>, όχι δωρεάν υπηρεσία.</p></div></div>
+<p class="scrollhint">Ο πίνακας μετακινείται οριζόντια για να εμφανιστούν όλες οι ενέργειες και οι ενδεικτικές τιμές.</p><div class="tablebox"><table><thead><tr><th>Προϊόν / Κατηγορία</th><th>Περίοδος</th><th>Κόστος κατοχύρωσης</th><th>Πώληση κατοχύρωσης</th><th>Κόστος ανανέωσης</th><th>Πώληση ανανέωσης</th><th>Κόστος μεταφοράς</th><th>Πώληση μεταφοράς</th><th>Κόστος επανακατοχύρωσης</th><th>Πώληση επανακατοχύρωσης</th><th>Κόστος αλλαγής ιδιοκτήτη</th><th>Πώληση αλλαγής ιδιοκτήτη</th></tr></thead><tbody>
+<?php foreach($rows as [$r,$tld,$isExact]):?><tr><td><strong><?=ip_e($r[0])?></strong><div class="sub"><?=ip_e($tld)?> · <span class="tag <?=$isExact?'':'special'?>"><?=$isExact?'Απλή':'Ειδική — έλεγχος'?></span></div></td><td><?=ip_e($r[1])?><?=ip_months($r[1])?' · '.ip_months($r[1]).' μήνες':''?></td><?php for($i=2;$i<=6;$i++):$cost=ip_value($r[$i]);?><td><?=ip_money($cost)?></td><td class="money"><?=ip_money(ip_retail($cost,$markup,$vat,$vatMode))?></td><?php endfor;?></tr><?php endforeach;?><?php if(!$rows):?><tr><td colspan="12">Δεν βρέθηκαν εγγραφές.</td></tr><?php endif;?></tbody></table></div><p class="muted">Η υπάρχουσα σελίδα Domain Pricing συνεχίζει να χρησιμοποιεί τις τρέχουσες τιμές και τις δικές της ρυθμίσεις. Η προεπισκόπηση IPHOST δεν τις ενημερώνει αυτόματα.</p></main></body></html>

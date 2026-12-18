@@ -1,0 +1,95 @@
+RECONCILIATION HARDENING + ISOLATED MYSQL CONCURRENCY TESTS
+
+Status before deployment:
+  Hosting cron dry-run was observed successfully:
+    candidates=0; settled=0; approved=false; cron_enabled=false;
+    settlement_ready=false.
+  Earlier actual coordinator transaction tests: 12/12 PASS on isolated MySQL.
+  Genuine LIVE webhook delivery/payment and registrar E2E remain unverified.
+
+BACK UP current versions, then upload:
+  cron/revolut-production-reconcile.php
+  cli/revolut-coordinator-concurrency-test.php
+  admin/wn-revolut-concurrency-tests.php
+
+Keep all existing dependencies and private configuration. No migration,
+gateway setting, production lock, secret or cron schedule changes are included.
+The installed coordinator must be the current version with private
+commitCheckoutEvidence(). The six-table isolated fixture schema must already
+exist from the successful 12-case test.
+
+1. KEEP the existing production reconciliation cron command unchanged.
+   Do not add --execute. The next output should again be dry_run with closed
+   approvals. An overlapping invocation reports status=already_running.
+
+2. As administrator open:
+   https://portal.webnexus.gr/admin/wn-revolut-concurrency-tests.php
+   The page does not run tests on GET. Read and confirm the checkbox, then
+   submit once. Do not run any other isolated DB tests concurrently.
+   Expected: 4 / 4 PASS.
+
+The concurrency runner clears rows ONLY from these SIX TABLES in the
+EXCLUSIVELY DISPOSABLE u186672242_wn_rev_test database:
+  orders, payment_gateways, wn_revolut_checkout_attempts, payments,
+  wn_revolut_production_transactions, wn_revolut_production_settlement_audit.
+It requires the dedicated DB username of the same name and checks DATABASE().
+It does NOT bootstrap the application or open the production DB.
+It invokes only the installed private transaction phase with fixture evidence.
+Public production locks remain closed; no provider credentials are used.
+The shared test mutex prevents overlapping runs with the current 12-case test.
+
+Test 1: a parent connection holds a real row lock. A separate worker runs the
+actual transaction coordinator, waits, hits its 1-second lock timeout and rolls
+back. The order must remain unpaid with no payment.
+Tests 2-4: two separate PHP processes/MySQL connections start together, using
+the same provider identity. Require one commit, one replay, one payment,
+one identity, one audit and unchanged provisioning in each round.
+After success, one unpaid fixture order remains.
+On failure, fixtures may remain for diagnosis; no production writes occur.
+
+Host requirements:
+  PHP CLI at PHP_BINDIR/php with PDO MySQL.
+  proc_open/proc_get_status/proc_terminate and executable CLI subprocesses.
+  MySQL named locks and InnoDB. Missing support produces HOLD, never a skip/PASS.
+If HOLD occurs, inspect server error logs privately and send only a sanitized
+reason. Never share credentials, database configuration or customer records.
+Do NOT add the concurrency test script as a scheduled cron: it resets fixtures.
+
+Reconciliation changes:
+  Validates CLI flags before application bootstrap.
+  Acquires one MySQL advisory mutex before scanning/processing attempts.
+  Releases its mutex on normal completion and errors.
+  Keeps CLI-only access, the default dry-run and all settlement approvals.
+  Bounded batch of 20; dry-run performs no provider calls or payment writes.
+  Invalid identities and held results are logged and exit nonzero.
+  Exit 0: completed without held results, or another runner already active.
+  Exit 1: held candidates require review.
+  Exit 2: arguments, database, lock, unexpected processing or cleanup failure.
+  Exit 3: --execute requested with settlement approvals closed.
+These exit codes still need integration with hosting alerting; View Output
+alone is not automatic monitoring. Dry-run only verifies local candidate scan.
+
+Local validation:
+  PHP lint on the three deployment scripts.
+  12 isolated cron regression groups (real PHP child processes, fixture PDO/
+    coordinator; no real MySQL or provider).
+  11 storage/release-lock regression groups remain passing.
+  Real MySQL concurrency result must come from the hosting run above.
+
+After preserving the results, remove temporary public admin test pages:
+  admin/wn-revolut-concurrency-tests.php
+  admin/wn-revolut-current-coordinator-tests.php (if still present)
+Also remove:
+  cli/revolut-coordinator-concurrency-test.php
+Keep the production cron, coordinator, helpers and private secrets.
+
+REMAINING RELEASE CHECKS (not completed by this package):
+  Production type/default/trigger compatibility, not just column presence.
+  Reconciliation queue fairness beyond 20 unresolved candidates, provider state
+    handling and automatic failure/held-work alerting.
+  Controlled LIVE payment/refund with separate approval, genuine signed event,
+    exactly one committed payment and unattended reconciliation verification.
+  Registrar pricing, identity, nameservers, idempotency and actual domain E2E.
+  Backup restore verification, access/data security review, rotation of the
+    previously disclosed FTP password, cleanup of recovery tools and business
+    refund/accounting/customer-notification processes.

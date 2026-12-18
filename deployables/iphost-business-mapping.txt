@@ -1,0 +1,81 @@
+IPHOST BUSINESS CONTACT MAPPING — VERIFIED FORM CORRECTION
+2026-10-29
+
+Evidence: read-only inspection of the authenticated IPHOST manual create form:
+  https://account.portal.iphost.net/contact/create
+Selected type=2 without entering data or submitting the form.
+Observed rendered input names and adjacent Greek labels:
+  name               Επωνυμία Εταιρίας
+  int_name           Επωνυμία Εταιρίας (διεθνής μορφή)
+  organization       Διακριτικός Τίτλος
+  int_organization   Διακριτικός Τίτλος (διεθνής μορφή)
+No contact was created, updated or deleted. No credentials captured.
+This resolves the ambiguity in the earlier user-supplied API documentation.
+It is structural evidence, not proof of a successful API creation.
+
+CORRECTION:
+For type=2, company_name maps to name, ip_trade_name to organization.
+Each gets its own server-generated/validated international form.
+Business surname/int_surname are omitted even if local officer surname exists.
+Local officer first/last stay in the portal account, never replacing company
+identity in the business payload. Portal still requires its account first name.
+Both legal name and trade name are required for business; no silent copying
+of one into the other when missing. AADE can populate them when returned;
+missing trade name must be supplied/confirmed manually.
+Individual contact payload stays unchanged.
+
+Updated surfaces:
+  includes/iphost-contact-payload.php
+  includes/wn-iphost-auto-sync.php
+  includes/wn-customer360-shared.php
+  admin/customer.php
+  assets/wn-customer360-v28.js
+  customer-register.php
+  customer-profile.php
+  includes/iphost-existing-contact-check.php
+  admin/iphost-existing-contact-check.php
+  admin/iphost-customer-contact-get-compare.php
+
+The package also contains customer-verify.php from the prior fix so missing
+previous dependencies are restored. Upload ALL runtime files preserving paths.
+No database migration. Back up files first. JS version bumped to v=30.
+Do not upload only the shared form and omit iphost-contact-payload.php.
+
+EXISTING CONTACTS:
+Corrected business payload hashes differ from the old wrong mapping.
+An existing business contact with a changed payload now returns
+manual_review_business_contact WITHOUT sending GET/PUT/POST.
+This prevents deployment or a routine save from silently rewriting an existing
+registrant identity. Equal already-synced hashes still short-circuit normally.
+New business contacts use the corrected POST mapping; individual GET/PUT/GET
+flow is retained. The separate business PUT contract and identity-change
+approval workflow are not certified by this change.
+The legacy admin company update page now uses the corrected preview mapping
+and always blocks PUT pending that separate review; it cannot bypass this hold.
+Do not clear bindings/uncertain states to bypass this safeguard.
+If the DB was cleaned, prior external contacts still exist independently;
+do not register again just to test or assume an empty local DB proves no contact.
+
+Existing-contact read-only comparison:
+organization compares against local trade name, not legal company name.
+GET fullname for companies stays review: POST form labels alone do not prove
+the meaning of that separate GET field. No comparison authorizes binding.
+Admin billing-preference update now retains trade_name consistently with
+customer profile fields.
+
+Validation uses local payload tests, mocked actual sync code, comparison
+regressions and browser tests with network mutations disabled.
+Results: 56 contract checks, 13 mocked sync checks, 25 comparison checks,
+24 browser assertions across customer/admin editors; ten PHP files lint clean.
+The browser fixture denies all network connections and form submissions.
+After upload, verify registration form business trade-name required,
+individual trade-name not required, surname rules retained and HTTP 200.
+No real provider writes, payment releases or database cleanup in this package.
+
+REMAINING BEFORE PRODUCTION LAUNCH:
+- Upload this complete package and verify production without form submission.
+- Separately authorize and verify a genuine corrected provider create/readback.
+- Reconcile pre-existing external contacts rather than blindly recreating them.
+- Verify real LIVE payment/domain-registration E2E and controlled activation.
+- Confirm registrar funding and current operational/legal/customer safeguards.
+This fix alone does not certify that the portal is ready for public purchases.

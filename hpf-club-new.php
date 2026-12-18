@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/includes/bootstrap.php';require __DIR__.'/includes/hpf_service.php';require_auth();if(!admin()){http_response_code(403);exit('Forbidden');}
+hpf_ensure_schema($pdo);$sports=hpf_catalog($pdo);$customers=$pdo->query("SELECT id,name,email FROM users WHERE role='client' AND status='active' ORDER BY name")->fetchAll();$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!verify_csrf()){http_response_code(419);exit('Invalid CSRF token');}
+ $name=trim((string)($_POST['name']??''));$code=strtoupper(trim((string)($_POST['club_code']??'')));$slug=strtolower(trim((string)($_POST['slug']??'')));$package=(($_POST['package']??'SITE')==='PLUS')?'PLUS':'SITE';$uid=(int)($_POST['customer_user_id']??0);$uid=$uid?:null;$selected=is_array($_POST['sports']??null)?$_POST['sports']:[];
+ if($name===''||$code===''||!preg_match('/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/',$slug))$error='Συμπλήρωσε σωστά επωνυμία, κωδικό και subdomain.';
+ elseif(!$selected)$error='Επίλεξε τουλάχιστον ένα αθλητικό τμήμα.';
+ else try{$pdo->beginTransaction();$annual=$package==='PLUS'?120.00:60.00;$setup=$package==='PLUS'?100.00:50.00;
+ $q=$pdo->prepare("INSERT INTO hpf_clubs(customer_user_id,club_code,name,slug,package,annual_price,setup_price,status,provisioning_status,subscription_status,billing_status,site_status,portal_status,contact_name,contact_email,contact_phone,notes) VALUES(?,?,?,?,?,?,?,'READY','TEST_READY','PENDING','NOT_BILLED','TEST_READY',?,?,?,?,?,?)");
+ $q->execute([$uid,$code,$name,$slug,$package,$annual,$setup,$package==='PLUS'?'TEST_READY':'NOT_INCLUDED',trim((string)($_POST['contact_name']??'')),trim((string)($_POST['contact_email']??'')),trim((string)($_POST['contact_phone']??'')),trim((string)($_POST['notes']??''))]);$id=(int)$pdo->lastInsertId();hpf_save_sports($pdo,$id,$selected,$sports);hpf_event($pdo,$id,'TENANT_CREATED','READY','Service created in Safe Test Mode. No external provisioning executed.');$pdo->commit();audit($pdo,'hpf_club_created',(int)($_SESSION['uid']??0),['hpf_club_id'=>$id]);header('Location: /hpf-club.php?id='.$id);exit;
+ }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$error='Δεν ολοκληρώθηκε η δημιουργία: '.$e->getMessage();}
+}
+?><!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Νέος Σύλλογος | WebNexus</title><link rel="stylesheet" href="/assets/css/webnexus-v2.css?v=r20.19.0"><link rel="stylesheet" href="/assets/css/webnexus-premium-global.css?v=9.0.0"></head><body class="app-page"><div class="admin-wrap"><header class="admin-header"><a class="logo" href="/"><img class="official-logo" src="/assets/img/webnexus-logo-official.png" alt="WebNexus"></a><a class="back-link" href="/hpf-clubs.php">← HPF Club Sites</a></header><main class="admin-content hpf-shell">
+<div class="hpf-topbar"><div class="hpf-title-wrap"><div class="eyebrow"><span></span> HPF CLUB SITES</div><h1>Νέος Σύλλογος</h1><p class="lead">Δημιούργησε τη νέα υπηρεσία, όρισε το πακέτο και τα αθλητικά τμήματα. Η πρώτη φάση παραμένει ασφαλώς σε TEST.</p></div><div class="hpf-actions"><a class="hpf-btn" href="/hpf-clubs.php">Ακύρωση</a></div></div>
+<?php if($error):?><div class="security-note wide"><div><strong>Έλεγχος στοιχείων</strong><small><?=e($error)?></small></div></div><?php endif;?>
+<div class="hpf-safe"><div><b>SAFE TEST MODE</b><span>Δεν δημιουργείται ακόμη πραγματικό subdomain και δεν εκτελείται Hostinger provisioning.</span></div></div>
+<form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>">
+<section class="hpf-panel"><div class="hpf-panel-head"><div><h2>Στοιχεία Συλλόγου</h2><p>Τα βασικά στοιχεία ταυτότητας και η διεύθυνση του νέου site.</p></div></div><div class="hpf-panel-body"><div class="hpf-form-grid">
+<div class="hpf-field"><label>Επωνυμία Συλλόγου</label><input name="name" required autocomplete="organization" placeholder="π.χ. Αθλητικός Σύλλογος ΑΤΛΑΣ"></div>
+<div class="hpf-field"><label>Κωδικός Συλλόγου</label><input name="club_code" required placeholder="π.χ. ATLAS"></div>
+<div class="hpf-field full"><label>Διεύθυνση Website</label><div class="hpf-domain"><input name="slug" required placeholder="atlas" pattern="[a-z0-9][a-z0-9-]{1,62}[a-z0-9]"><span>.hpf.gr</span></div><small>Μόνο λατινικά πεζά γράμματα, αριθμοί και παύλα.</small></div>
+</div></div></section>
+
+<section class="hpf-panel"><div class="hpf-panel-head"><div><h2>Πακέτο Υπηρεσίας</h2><p>Το πακέτο καθορίζει τις λειτουργίες που θα ενεργοποιηθούν για τον Σύλλογο.</p></div></div><div class="hpf-panel-body">
+<div class="hpf-package-grid"><label class="hpf-package"><input type="radio" name="package" value="SITE" checked><div class="hpf-package-card"><strong>HPF Club Site</strong><span>Επαγγελματικό site συλλόγου, CMS, νέα, αθλήματα, φωτογραφίες και χορηγοί.</span><b>60 € / έτος · 50 € setup</b></div></label><label class="hpf-package"><input type="radio" name="package" value="PLUS"><div class="hpf-package-card"><strong>HPF Club Site + Portal</strong><span>Όλα τα παραπάνω μαζί με το πλήρες Club Management Portal.</span><b>120 € / έτος · 100 € setup</b></div></label></div>
+<div class="hpf-form-grid" style="margin-top:20px"><div class="hpf-field full"><label>Σύνδεση με πελάτη WebNexus</label><select name="customer_user_id"><option value="">— Χωρίς σύνδεση ακόμη —</option><?php foreach($customers as $c):?><option value="<?=(int)$c['id']?>"><?=e($c['name'].' — '.$c['email'])?></option><?php endforeach;?></select><small>Μπορεί να συνδεθεί και αργότερα με Customer 360.</small></div></div>
+</div></section>
+
+<section class="hpf-panel"><div class="hpf-panel-head"><div><h2>Επικοινωνία</h2><p>Στοιχεία του υπευθύνου για την υπηρεσία του Συλλόγου.</p></div></div><div class="hpf-panel-body"><div class="hpf-form-grid">
+<div class="hpf-field"><label>Υπεύθυνος</label><input name="contact_name" autocomplete="name" placeholder="Ονοματεπώνυμο"></div>
+<div class="hpf-field"><label>Email</label><input type="email" name="contact_email" autocomplete="email" placeholder="club@example.gr"></div>
+<div class="hpf-field"><label>Τηλέφωνο</label><input name="contact_phone" autocomplete="tel" placeholder="+30 ..."></div>
+</div></div></section>
+
+<section class="hpf-panel"><div class="hpf-panel-head"><div><h2>Αθλητικά Τμήματα</h2><p>Αναζήτησε και επίλεξε πολλαπλά αθλήματα από τον κεντρικό Sports Catalog.</p></div><span class="hpf-status"><?=count($sports)?> διαθέσιμα</span></div><div class="hpf-panel-body">
+
+<div class="hpf-multiselect" id="sportsMulti"><button class="hpf-multi-trigger" type="button" aria-expanded="false"><span id="sportsSummary">Επιλογή αθλημάτων</span><b>⌄</b></button><div class="hpf-multi-menu"><div class="hpf-multi-search"><input id="sportsSearch" type="search" placeholder="Αναζήτηση αθλήματος..." autocomplete="off"></div><div class="hpf-multi-options" id="sportsOptions"><?php foreach($sports as $code=>$name):?><label class="hpf-multi-option" data-search="<?=e(mb_strtolower($name,'UTF-8'))?>"><input type="checkbox" name="sports[]" value="<?=e($code)?>"><span><?=e($name)?></span></label><?php endforeach;?></div></div></div><div class="hpf-selected-tags" id="sportsTags"></div><small class="hpf-help">Μπορείς να επιλέξεις όσα αθλήματα χρειάζεται ο Σύλλογος.</small>
+</div></section>
+
+<section class="hpf-panel"><div class="hpf-panel-head"><div><h2>Εσωτερικές Σημειώσεις</h2><p>Πληροφορίες που αφορούν τη WebNexus και δεν εμφανίζονται στο δημόσιο site.</p></div></div><div class="hpf-panel-body"><div class="hpf-field full"><label>Σημειώσεις</label><textarea name="notes" placeholder="Προαιρετικές σημειώσεις..."></textarea></div></div>
+<div class="hpf-form-footer"><small>Με τη δημιουργία καταχωρείται μόνο το tenant/service record. Καμία εξωτερική ενέργεια δεν εκτελείται σε TEST.</small><button class="hpf-btn primary" type="submit">Δημιουργία Συλλόγου σε TEST →</button></div></section>
+</form></main></div><script>
+(()=>{document.querySelectorAll('.hpf-multiselect').forEach(root=>{const btn=root.querySelector('.hpf-multi-trigger'),search=root.querySelector('input[type="search"]'),options=[...root.querySelectorAll('.hpf-multi-option')],tags=root.parentElement.querySelector('.hpf-selected-tags'),summary=btn?.querySelector('span');if(!btn||!search)return;
+const render=()=>{const checked=options.filter(o=>o.querySelector('input').checked);summary.textContent=checked.length?(checked.length===1?checked[0].querySelector('span').textContent:`${checked.length} αθλήματα επιλεγμένα`):'Επιλογή αθλημάτων';if(tags){tags.innerHTML='';checked.forEach(o=>{const chip=document.createElement('button');chip.type='button';chip.className='hpf-tag';chip.textContent=o.querySelector('span').textContent+'  ×';chip.onclick=()=>{o.querySelector('input').checked=false;render()};tags.appendChild(chip)})}};
+const close=()=>{root.classList.remove('open');btn.setAttribute('aria-expanded','false')};btn.onclick=e=>{e.preventDefault();const open=!root.classList.contains('open');document.querySelectorAll('.hpf-multiselect.open').forEach(x=>x.classList.remove('open'));root.classList.toggle('open',open);btn.setAttribute('aria-expanded',open?'true':'false');if(open)setTimeout(()=>search.focus(),20)};
+search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('el-GR');options.forEach(o=>{const txt=(o.dataset.search||o.textContent).toLocaleLowerCase('el-GR');o.hidden=!!q&&!txt.includes(q)})};options.forEach(o=>o.querySelector('input').addEventListener('change',render));document.addEventListener('click',e=>{if(!root.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});render()})})();
+</script></body></html>

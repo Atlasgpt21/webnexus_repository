@@ -1,0 +1,14 @@
+.admin-domain-order{max-width:1080px;min-width:0}
+.admin-domain-order .panel{min-width:0;overflow-wrap:anywhere}
+.admin-domain-order form{display:grid;gap:16px}
+.admin-domain-order label:not(.check){display:grid;gap:7px}
+.admin-domain-order input:not([type=checkbox]),.admin-domain-order select,.admin-domain-order textarea{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:11px;font:inherit}
+.admin-domain-order .check{display:flex;align-items:flex-start;gap:10px}
+.admin-domain-order .check input{flex:0 0 auto;margin-top:5px}
+.admin-domain-order textarea{min-height:110px}
+.admin-domain-order button{white-space:normal;max-width:100%;padding:12px 16px}
+.admin-domain-order dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:10px 20px}
+.admin-domain-order dt{font-weight:700}
+.admin-domain-order dd{margin:0;min-width:0}
+.admin-domain-order li{margin:12px 0}
+@media(max-width:600px){.admin-domain-order dl{grid-template-columns:minmax(0,1fr);gap:8px}.admin-domain-order dd{margin-bottom:10px}.admin-domain-order h1{font-size:26px}}

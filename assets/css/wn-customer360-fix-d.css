@@ -1,0 +1,34 @@
+/* WebNexus Customer 360 Fix D — external stylesheet, compatible with strict CSP */
+/* Shared customer overview: avoid washed-out inherited opacity and text-fill. */
+html body.security-page main.customer360 .c360-hero .c360-meta,
+html body.security-page main.customer360 .c360-hero .c360-meta *,
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card dl,
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card dl *,
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card .c360-empty {
+ opacity:1 !important;filter:none !important;-webkit-text-fill-color:initial !important;
+ visibility:visible !important;text-shadow:none !important;
+}
+html body.security-page main.customer360 .c360-hero .c360-meta,
+html body.security-page main.customer360 .c360-hero .c360-meta * {color:#233b58 !important;-webkit-text-fill-color:#233b58 !important;}
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card dt {color:#3b526e !important;-webkit-text-fill-color:#3b526e !important;}
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card dd {color:#122b49 !important;-webkit-text-fill-color:#122b49 !important;font-weight:700 !important;}
+html body.security-page main.customer360 .c360-pane[data-pane="overview"] .c360-card .c360-empty {color:#233b58 !important;-webkit-text-fill-color:#233b58 !important;}
+/* Standalone editor has its own body and no shared Portal styles. */
+body:not(.security-page){margin:0;background:#eef3fb;color:#142a45;font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+body:not(.security-page) *,body:not(.security-page) *::before,body:not(.security-page) *::after{box-sizing:border-box}
+body:not(.security-page) .wrap{max-width:900px;margin:36px auto;padding:0 18px}
+body:not(.security-page) .panel{background:#fff;border:1px solid #dce5f2;border-radius:15px;padding:28px;box-shadow:0 8px 24px #152b4810}
+body:not(.security-page) h1{margin:0 0 8px;font-size:27px;color:#102b4a}
+body:not(.security-page) .sub{color:#42566f;margin:0 0 24px}
+body:not(.security-page) .back{display:inline-block;margin-bottom:18px;color:#1956ac;font-weight:700;text-decoration:none}
+body:not(.security-page) .r17-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+body:not(.security-page) .r17-form label{display:flex;flex-direction:column;gap:5px;color:#233b58;font-weight:650;min-width:0}
+body:not(.security-page) .r17-form input,body:not(.security-page) .r17-form select{width:100%;padding:11px 12px;border:1px solid #b8c9df;border-radius:8px;background:#fff;color:#102b48;font:inherit}
+body:not(.security-page) .r17-form input:focus,body:not(.security-page) .r17-form select:focus{outline:2px solid #2663c8;outline-offset:1px}
+body:not(.security-page) .primary{grid-column:1/-1;background:#1456b6;color:#fff;border:0;border-radius:9px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}
+body:not(.security-page) .primary:hover{background:#0f4491}
+body:not(.security-page) .version{margin-top:20px;color:#536a83;font-size:12px}
+@media(max-width:640px){body:not(.security-page) .r17-form{grid-template-columns:1fr}body:not(.security-page) .panel{padding:20px}body:not(.security-page) .wrap{margin:20px auto}}
+
+/* Customer 360 link to isolated IPHOST local contact draft */
+.wn-iphost-link{display:flex;align-items:center;gap:14px;margin:14px 0;flex-wrap:wrap}.wn-iphost-link a{background:#1b59b5;color:#fff!important;border-radius:8px;padding:10px 15px;font-weight:750;text-decoration:none}.wn-iphost-link span{color:#435b78;font-size:12px}

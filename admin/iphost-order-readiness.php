@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../includes/bootstrap.php';
+require_auth();
+if (!admin()) { http_response_code(403); exit('Forbidden'); }
+header('Cache-Control: no-store, private');
+header('X-Robots-Tag: noindex, nofollow');
+$rows=[];$err='';$testMode=true; // Hard-coded safety gate: no runtime switch and no live calls.
+try {
+ $q=$pdo->query("SELECT o.id order_id,o.status order_status,o.payment_status,o.provisioning_status,o.order_source,o.total,o.currency,oi.id item_id,oi.item_type,oi.reference,oi.quantity,oi.unit_gross,oi.provider_cost,s.domain snapshot_domain,s.registration_years,s.nameserver1,s.nameserver2,s.registrant_confirmed,CASE WHEN s.registrant_json IS NULL OR s.registrant_json='' THEN 0 ELSE 1 END has_registrant,(SELECT COUNT(*) FROM provisioning_jobs j WHERE j.item_id=oi.id) jobs_count,(SELECT COUNT(*) FROM provisioning_jobs j WHERE j.item_id=oi.id AND j.mode<>'test') non_test_jobs,(SELECT COUNT(*) FROM provisioning_jobs j WHERE j.item_id=oi.id AND j.status='succeeded') successful_jobs FROM order_items oi JOIN orders o ON o.id=oi.order_id LEFT JOIN domain_registration_snapshots s ON s.order_item_id=oi.id WHERE oi.item_type IN ('domain_registration','domain_renewal','domain_transfer') ORDER BY o.id DESC,oi.id DESC LIMIT 100");
+ $rows=$q->fetchAll(PDO::FETCH_ASSOC);
+} catch(Throwable $e) {$err='Unable to read the required order/snapshot/job tables. No changes were made.';}
+function wn_reg_check(array $r):array {
+ $reasons=[];
+ $paid=false; // All historical orders are test data; never treat paid flag as live proof.
+ if(!$paid)$reasons[]='TEST ORDER — Paid is a simulated status, not proof of a live payment.';
+ if(!in_array((string)$r['order_status'],['processing','completed'],true))$reasons[]='Order status requires review.';
+ if((int)$r['quantity']!==1)$reasons[]='Quantity must be one.';
+ if(!preg_match('/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D',strtolower((string)$r['reference'])))$reasons[]='Invalid domain reference.';
+ if((int)$r['successful_jobs']>0)$reasons[]='A successful provisioning job already exists; do not retry automatically.';
+ if((int)$r['non_test_jobs']>0)$reasons[]='Non-test provisioning job already exists; manual reconciliation required.';
+ if((int)$r['jobs_count']>0)$reasons[]='Existing provisioning job requires review to avoid duplicate actions.';
+ if((string)$r['item_type']==='domain_registration') {
+  if((string)$r['snapshot_domain']!==strtolower((string)$r['reference']))$reasons[]='Registration snapshot missing or domain mismatch.';
+  if((int)$r['registration_years']<1)$reasons[]='Registration period not confirmed.';
+  if((int)$r['has_registrant']!==1||(int)$r['registrant_confirmed']!==1)$reasons[]='Registrant snapshot is missing or not confirmed.';
+  if((string)$r['nameserver1']===''||(string)$r['nameserver2']===''||(string)$r['nameserver1']===(string)$r['nameserver2'])$reasons[]='Nameservers missing or duplicate.';
+ } else {$reasons[]='Renewal/transfer ownership, authorization and provider-specific data are not yet verified.';}
+ if((string)$r['currency']!=='EUR')$reasons[]='Currency requires review.';
+ // Even zero reasons is not authorization: live API calls remain hard-disabled.
+ return $reasons;
+}
+?><!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebNexus | IPHOST Order Readiness</title><link rel="stylesheet" href="/assets/css/webnexus-v2.css?v=0.4.0-beta-r18.2"><link rel="stylesheet" href="/assets/css/wn-unified-91.css?v=2242"><link rel="stylesheet" href="/assets/css/wn-unified-92.css?v=920"><link rel="stylesheet" href="/assets/css/wn-visual-fix-93.css?v=930"><style>body{background:#f2f6ff;color:#11274b;font:14px system-ui,Arial}.wrap{max-width:1150px;margin:24px auto;padding:0 16px}.hero{background:linear-gradient(110deg,#10284d,#215db0);color:white;padding:30px;border-radius:17px}.hero h1{margin:8px 0}.panel{background:white;border:1px solid #d9e3f4;border-radius:15px;padding:22px;margin:16px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e2e8f2;vertical-align:top}th{color:#526989}small{display:block;color:#607493;margin-top:5px}.pill{display:inline-block;background:#fff0d7;color:#815200;border-radius:7px;padding:5px 8px;font-weight:700}.locked{background:#fce7e7;color:#a12b2b}a{color:#135ad7}ul{padding-left:18px;margin:5px 0}li{margin:3px 0}</style><link rel="stylesheet" href="/assets/css/wn-r22-approved-sidebar.css?v=2301"></head><body>
+<?php require __DIR__.'/../includes/admin-sidebar-r22.php'; ?>
+<main class="wrap"><section class="hero"><small style="color:#c9ddff">WEBNEXUS / REGISTRAR / ORDER PREFLIGHT</small><h1>IPHOST — Έλεγχος παραγγελιών</h1><p>Ασφαλής αντιστοίχιση παραγγελιών και snapshots. Μόνο SELECT στη βάση, κανένα αίτημα στην IPHOST.</p></section><section class="panel"><strong>TEST MODE — ALL EXISTING ORDERS ARE SIMULATIONS · LIVE REGISTRAR ACTIONS LOCKED</strong><p>Δεν γίνεται κατοχύρωση, ανανέωση, μεταφορά, αλλαγή DNS, χρέωση ή αλλαγή κατάστασης παραγγελίας. Η κατάσταση Paid από μόνη της δεν εγκρίνει εντολή προς τον πάροχο.</p><p><a href="/admin/iphost-test-control.php">Test Control</a> · <a href="/admin/iphost-registrar.php">← IPHOST Registrar</a> · <a href="/admin/provisioning.php">Provisioning queue</a> · <a href="/admin/orders.php">Orders</a></p></section><section class="panel"><h2>Domain order items — τελευταία 100</h2><?php if($err):?><p><?=e($err)?></p><?php else:?><div class="scroll"><table><thead><tr><th>Παραγγελία</th><th>Domain / Ενέργεια</th><th>Payment / Order</th><th>Έλεγχοι</th><th>IPHOST</th></tr></thead><tbody><?php foreach($rows as $r):$issues=wn_reg_check($r);?><tr><td><a href="/admin/order.php?id=<?=(int)$r['order_id']?>">#<?=(int)$r['order_id']?></a><small>Item #<?=(int)$r['item_id']?></small></td><td><strong><?=e((string)$r['reference'])?></strong><small><?=e((string)$r['item_type'])?></small></td><td><?=e((string)$r['payment_status'])?><small><?=e((string)$r['order_status'])?> · <?=e((string)$r['provisioning_status'])?></small></td><td><?php if($issues):?><ul><?php foreach($issues as $reason):?><li><?=e($reason)?></li><?php endforeach;?></ul><?php else:?><span class="pill">TEST DATA ONLY — never eligible for live provisioning</span><?php endif;?></td><td><span class="pill locked">TEST ONLY · EXECUTION DISABLED</span><small>Existing jobs: <?=(int)$r['jobs_count']?></small></td></tr><?php endforeach;?><?php if(!$rows):?><tr><td colspan="5">Δεν βρέθηκαν domain order items.</td></tr><?php endif;?></tbody></table></div><?php endif;?></section><section class="panel"><h2>Απαραίτητα πριν από ενεργοποίηση</h2><p>Επαληθευμένη πληρωμή από τον πάροχο, πλήρης αντιστοίχιση registrant/contact, τεκμηριωμένα IPHOST write endpoints, επανέλεγχος διαθεσιμότητας, ατομικό idempotency/locking, reconciliation μετά από timeout και ρητή έγκριση ενεργοποίησης. Δεν υλοποιούνται live write calls σε αυτό το πακέτο.</p></section></main></body></html>

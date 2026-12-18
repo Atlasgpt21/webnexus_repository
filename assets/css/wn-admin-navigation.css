@@ -1,0 +1,9 @@
+@media (max-width: 750px) {
+  .wn22-sidebar .wn22-menu {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body:has(> .wn22-sidebar) > main p {
+    overflow-wrap: anywhere;
+  }
+}

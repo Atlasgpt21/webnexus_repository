@@ -1,0 +1,69 @@
+/* Dashboard-only layout repair: isolated from other Portal and IPHOST pages. */
+body.wn-admin-home .content .metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+body.wn-admin-home .content .metrics>.metric{display:flex!important;align-items:center!important;gap:15px!important;padding:22px!important;min-width:0!important;background:#fff!important;border:1px solid #e3eaf5!important;border-radius:15px!important;box-shadow:0 5px 24px #17385d08!important}
+body.wn-admin-home .content .metric>.bubble{display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;background:#eaf2ff!important;color:#1466f5!important;border-radius:12px!important;font-size:23px!important}
+body.wn-admin-home .content .metric>div{min-width:0!important}
+body.wn-admin-home .content .metric strong{display:block!important;font-size:26px!important;line-height:1.2!important;color:#14264b!important}
+body.wn-admin-home .content .metric small{display:block!important;font-size:12px!important;color:#7283a0!important}
+body.wn-admin-home .content .metric a{display:inline-block!important;color:#1466f5!important;font-size:11px!important;font-weight:750!important}
+body.wn-admin-home .content>.status{display:flex!important;gap:15px!important;align-items:center!important;flex-wrap:wrap!important;margin:19px 0!important;padding:17px 20px!important;background:#fff!important;border:1px solid #d9e7f8!important;border-radius:12px!important}
+body.wn-admin-home .content>.status b{color:#184e9a!important}
+body.wn-admin-home .content>.status span{color:#7283a0!important}
+body.wn-admin-home .content>.cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;margin-top:20px!important}
+body.wn-admin-home .content .cards>.panel{display:block!important;min-width:0!important;padding:22px!important;background:#fff!important;border:1px solid #e3eaf5!important;border-radius:15px!important;box-shadow:0 5px 24px #17385d08!important}
+body.wn-admin-home .content .cards>.panel h2{font-size:18px!important;font-weight:750!important;line-height:1.4!important;margin:0 0 5px!important;color:#14264b!important}
+body.wn-admin-home .content .cards>.panel p{font-size:12px!important;color:#7283a0!important;margin:0 0 18px!important}
+body.wn-admin-home .content .cards .links{display:grid!important;gap:9px!important}
+body.wn-admin-home .content .cards .links>a{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:11px 12px!important;background:#fff!important;border:1px solid #e3eaf5!important;border-radius:9px!important;color:#24416f!important;font-weight:650!important}
+body.wn-admin-home .content .cards .links>a:hover{background:#f4f8ff!important;border-color:#bdd5ff!important}
+body.wn-admin-home .content>.foot{font-size:12px!important;color:#8492a9!important;margin-top:24px!important}
+@media(max-width:1100px){body.wn-admin-home .content .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:750px){body.wn-admin-home .content .cards{grid-template-columns:1fr!important}}
+@media(max-width:420px){body.wn-admin-home .content .metrics{grid-template-columns:1fr!important}}
+
+/* Domain Monitoring overview — admin dashboard only */
+.wn-monitor-dashboard{background:#fff;border:1px solid #e3eaf5;border-radius:16px;padding:23px;margin:20px 0;box-shadow:0 8px 25px rgba(17,39,81,.04)}
+.wn-monitor-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.wn-monitor-head h2{margin:0 0 4px;font-size:20px;color:#112650}.wn-monitor-head p{margin:0;color:#6c7c98;font-size:13px}.wn-monitor-head>a{padding:9px 13px;border-radius:9px;background:#eaf2ff;color:#1259c4;font-weight:750}
+.wn-monitor-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.wn-monitor-stats>span{display:flex;flex-direction:column;gap:4px;padding:12px 15px;background:#f3f7ff;border:1px solid #e7eefb;border-radius:12px;color:#657794;font-size:12px}
+.wn-monitor-stats b{font-size:24px;color:#122951}.wn-monitor-stats .wn-monitor-warning{background:#fff8eb}.wn-monitor-stats .wn-monitor-danger{background:#fff0f0}
+.wn-monitor-scroll{overflow-x:auto}.wn-monitor-scroll table{border-collapse:collapse;width:100%;min-width:670px;text-align:left;font-size:13px}.wn-monitor-scroll th{background:#f3f7ff;color:#687b99;text-transform:uppercase;letter-spacing:.04em;font-size:11px}.wn-monitor-scroll th,.wn-monitor-scroll td{padding:12px;border-bottom:1px solid #e9eef7}.wn-monitor-scroll td>a{color:#145bd2;font-weight:750;white-space:nowrap}.wn-monitor-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}.wn-monitor-pill.expired{background:#ffebeb;color:#ae2532}.wn-monitor-pill.soon{background:#fff1d9;color:#9a5900}.wn-monitor-pill.active{background:#e7f7ed;color:#16763e}.wn-monitor-empty,.wn-monitor-footnote{color:#7485a0;font-size:13px}.wn-monitor-footnote{margin:12px 0 0}
+@media(max-width:720px){.wn-monitor-stats{grid-template-columns:1fr}.wn-monitor-dashboard{padding:15px}}
+
+/* Domain dashboard v2: stronger scoped rules to withstand global portal CSS */
+body.wn-admin-home .content .wn-monitor-dashboard{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:24px!important;background:#fff!important;border:1px solid #e3eaf5!important;border-radius:16px!important;box-sizing:border-box!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin-bottom:20px!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-head h2{font-size:21px!important;font-weight:800!important;margin:0 0 5px!important;color:#102752!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-head p{font-size:13px!important;margin:0!important;color:#71829d!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0 0 18px!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats>span{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;padding:16px!important;border:1px solid #e3eaf5!important;border-radius:12px!important;background:#f4f8ff!important;color:#687b99!important;font-size:12px!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats b{font-size:26px!important;line-height:1.2!important;color:#142c55!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats .wn-monitor-warning{background:#fff9eb!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats .wn-monitor-danger{background:#fff1f1!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;margin:0 0 14px!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-filters{display:flex!important;gap:7px!important;flex-wrap:wrap!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-filters a{display:inline-block!important;padding:8px 12px!important;background:#f4f7fd!important;border:1px solid #e3eaf5!important;border-radius:9px!important;color:#38557e!important;font-size:12px!important;font-weight:700!important;text-decoration:none!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-filters a.selected{background:#145cf2!important;color:#fff!important;border-color:#145cf2!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-range{font-size:12px!important;color:#71829d!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-scroll{display:block!important;max-width:100%!important;overflow-x:auto!important;border:1px solid #e6edf7!important;border-radius:12px!important}
+body.wn-admin-home .wn-monitor-dashboard table.wn-monitor-table{display:table!important;width:100%!important;min-width:780px!important;table-layout:auto!important;border-collapse:collapse!important;font-size:13px!important;background:#fff!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table thead{display:table-header-group!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table tbody{display:table-row-group!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table tr{display:table-row!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table th,body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table td{display:table-cell!important;padding:15px 16px!important;border-bottom:1px solid #edf1f7!important;text-align:left!important;vertical-align:middle!important;line-height:1.5!important;white-space:normal!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table th{background:#f3f7ff!important;color:#647895!important;font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.035em!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table td{color:#263c5d!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-table tbody tr:hover{background:#f8faff!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-domain strong{font-weight:800!important;color:#123a7d!important;white-space:nowrap!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-date{white-space:nowrap!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pill{display:inline-block!important;padding:6px 11px!important;border-radius:999px!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pill.expired{background:#ffe6e6!important;color:#a51d31!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pill.soon{background:#fff0d2!important;color:#945400!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pill.active{background:#e7f7ed!important;color:#147341!important}
+body.wn-admin-home .wn-monitor-dashboard a.wn-monitor-action{color:#125ed8!important;font-weight:750!important;white-space:nowrap!important;text-decoration:none!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pages{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:15px!important;margin-top:17px!important;font-size:13px!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pages a{padding:8px 12px!important;border:1px solid #dce6f5!important;border-radius:9px!important;color:#155ac5!important;background:#f7faff!important;font-weight:700!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pages a.disabled{opacity:.4!important;pointer-events:none!important}
+body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pages span{color:#657894!important}
+@media(max-width:720px){body.wn-admin-home .wn-monitor-dashboard .wn-monitor-stats{grid-template-columns:1fr!important}body.wn-admin-home .content .wn-monitor-dashboard{padding:15px!important}body.wn-admin-home .wn-monitor-dashboard .wn-monitor-pages{justify-content:center!important;flex-wrap:wrap!important}}

@@ -1,0 +1,21 @@
+BANK STORAGE INSTALLER / 20261029-2
+
+Back up existing files, then extract this complete ZIP at Portal root.
+Includes the installer page and BOTH fixed migrations with their paths.
+No SQL is executed by uploading or visiting the page.
+
+The original generic rejection did not identify whether the deployed SQL
+file was missing, altered or prefixed by a UTF-8 BOM. Local original files
+passed the original check; the exact production file mismatch is unknown.
+
+Installer now validates BOTH files before executing either. It reports the
+specific missing/unreadable/mismatched filename. Exact SHA-256 comparison
+allows only the shipped schemas, with UTF-8 BOM and newline normalization.
+Arbitrary SQL remains rejected. Post-install HOLD cannot report success.
+DDL is not transactional: execution errors may still leave one table created.
+No existing table is altered and no payment/domain operation is performed.
+
+After uploading: open /admin/bank-transfer-confirmation.php?order_id=4.
+With a database backup, explicitly approve the fixed history-table installation.
+Verify every storage row is PASS before recording an actual bank credit.
+If HOLD remains, inspect its exact diagnostic; never bypass the check.

@@ -1,0 +1,8 @@
+<?php
+require __DIR__.'/../includes/bootstrap.php';require_auth();header('Content-Type: application/json; charset=utf-8');if(!admin()){http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Forbidden']);exit;}
+try{
+ $type=(string)($_GET['type']??'');$ref=trim((string)($_GET['reference']??''));$pkg=(int)($_GET['hosting_package_id']??0);$months=max(1,(int)($_GET['months']??12));
+ if($type==='custom_service'||$type==='existing_domain'){echo json_encode(['ok'=>true,'catalog'=>null,'suggested'=>null]);exit;}
+ if($type==='hosting'){$s=$pdo->prepare('SELECT id,name,price_monthly FROM hosting_packages WHERE id=? AND active=1');$s->execute([$pkg]);$r=$s->fetch();if(!$r)throw new RuntimeException('Select an active hosting package.');$catalog=round((float)$r['price_monthly']*$months,2);echo json_encode(['ok'=>true,'catalog'=>$catalog,'suggested'=>$catalog,'label'=>$r['name'].' · '.$months.' months']);exit;}
+ $ref=wn_domain_normalize($ref);$tld=wn_catalog_tld($pdo,$ref);if(!$tld)throw new RuntimeException('Enter a valid domain.');$s=$pdo->prepare('SELECT registration_price,renewal_price,transfer_price FROM domain_pricing WHERE tld=? AND active=1');$s->execute([$tld]);$r=$s->fetch();if(!$r)throw new RuntimeException('No active pricing for '.$tld);$field=['domain_registration'=>'registration_price','domain_transfer'=>'transfer_price','domain_renewal'=>'renewal_price'][$type]??null;if(!$field||$r[$field]===null)throw new RuntimeException('No catalog price for this action.');$catalog=(float)$r[$field];echo json_encode(['ok'=>true,'catalog'=>$catalog,'suggested'=>$catalog,'label'=>$ref]);
+}catch(Throwable $e){http_response_code(422);echo json_encode(['ok'=>false,'error'=>$e->getMessage()]);}

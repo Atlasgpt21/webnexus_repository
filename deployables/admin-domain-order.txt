@@ -1,0 +1,53 @@
+ADMIN DOMAIN ORDER / 20261029-1
+
+Back up existing files, then extract ZIP into Portal root preserving paths.
+No new schema. Requires existing Customer360, IPHOST auto-contact ledger,
+domain snapshots/binding columns, domain-create outcomes and bank-order tables.
+All participating/read ownership tables must be InnoDB.
+
+Start at Customer 360 -> "Paraggelia domain gia auton ton pelati",
+Domains/Orders sidebar submenu -> domain order link.
+Direct: /admin/domain-order-new.php?customer_id=19
+
+1. Select existing active client, domain and optional exact duration in years.
+   Blank means the shortest available IPHOST catalog period, NOT one year.
+2. Read-only availability check (provider POST /domain/check, never /domain),
+   retail price/period quote, existing synced contact and owner snapshot.
+3. Confirm mandate, owner, price/period and nameservers. Record mandate evidence.
+4. Create only unpaid/pending_payment admin-attributed order, one domain item,
+   confirmed registrant snapshot and existing contact binding, bank-order record
+   and mandatory audit atomically. No customer login/impersonation, profile
+   changes, fabricated customer legal acceptance, payment or registrar create.
+5. Follow bank confirmation link; inspect/confirm actual company-account credit.
+   Then use the guarded MANUAL registration workflow after full domain payment.
+   Domain is NOT reserved by local order creation; availability can change.
+
+Manual payment/fulfillment prerequisites:
+webnexus-manual-launch-20261029.zip and its two explicit migrations must already
+be installed. This package does not install those tables or unlock provider or
+payment gates. If bank storage checks fail, finish that installation first.
+No automatic registration, dispatcher or Merchant settlement is activated.
+Hosting/site construction are intentionally separate.
+Admin order-detail links for managed domain orders redirect to this real-order
+summary. Legacy order-detail POST test actions are explicitly blocked for
+admin-attributed domain orders with snapshots; no simulated payment, test
+invoice or mock provisioning may contaminate the real domain workflow.
+
+Controls:
+Admin auth/CSRF, 10-minute session quote, exact catalog duration and amounts,
+fresh availability before write, synced contact hash, SERIALIZABLE local
+transaction, active admin/client recheck, current quote/profile comparison,
+duplicate open/history order/domain/outcome guards, audit-token idempotency
+serialized by active-admin row lock, mandatory audit in the same commit.
+Audit stores operator mandate provenance, hashes and original commercial quote.
+It does NOT claim that the customer personally accepted terms.
+Request replays with different evidence or preview are held. Lost/expired
+session quote: inspect Orders before attempting a fresh submission.
+Deadlocks/connection/commit uncertainty fail explicitly; inspect Orders/logs.
+No automatic retries, best-effort audit or silent partial order creation.
+
+Validation uses mocked PDO transactions and provider availability responses;
+it does not certify real MySQL concurrency or real registrar purchase.
+After deployment verify page/owner/quote first. Create an actual order only
+after operator confirms the exact domain, price, term and mandate evidence.
+Back up production before the first controlled real order.

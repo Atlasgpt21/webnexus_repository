@@ -1,0 +1,68 @@
+WEBNEXUS — SCOPED PRE-LAUNCH CLEANUP
+Supersedes the earlier "preparation only" cleanup plan for local DB removal.
+No cancellation or other provider mutation is included.
+
+Upload:
+  includes/test-cleanup.php
+  admin/test-cleanup.php
+Open while signed in as administrator:
+  https://portal.webnexus.gr/admin/test-cleanup.php
+
+1. Preview only.
+2. Read every table/count and the preservation/external-operation warnings.
+3. Run the required rollback rehearsal. This temporarily deletes rows inside
+   an InnoDB transaction, checks all preservation invariants and mandatory
+   audit insertion, then rolls back. It rereads data to verify restoration.
+   This is not a mock. It can temporarily block concurrent DB activity.
+   A rolled-back audit insertion can consume an auto-increment number.
+4. Only after successful rehearsal does the final form become available.
+   Before final execution: maintenance window, affected web writers and
+   cron/workers paused/drained, fresh verified backup, external accounting
+   evidence retained. Check each confirmation truthfully, not automatically.
+5. Type CLEAR TEST CUSTOMERS AND ORDERS and submit only the intended preview.
+6. Require the committed success message and independently check the lists,
+   admin access, pricing/settings, HPF and mail. Remove both uploaded files
+   after verification. Do not remove any other existing tools automatically.
+
+The final operation is irreversible without a backup restore.
+The user explicitly requested removal of pre-launch customer/order/payment
+records, INCLUDING the archived real test charge from the local database.
+That deletion does not refund/cancel the charge or erase provider records.
+Sandbox pending orders 2/3 (attempts 17/18) are NOT cancelled by this tool.
+Their local attempt and event records are deleted if execution is approved.
+Do not reuse old numeric IDs, restore AUTO_INCREMENT or retry those attempts.
+
+The IPHOST contact remains externally. The local client/contact binding is
+deleted. Customer signup/verification or profile save can create/sync a new
+contact: decide how to reuse/correct the existing external contact BEFORE
+registering the customer again. Do not use deletion to bypass reconciliation.
+
+Exact 89-table allowlist; new/missing tables, non-InnoDB engines, triggers,
+cross-schema FK, FK cycles or preserved FK children block cleanup.
+The manifest is tailored to the provided production inventory, not generic.
+All approved transactional tables are emptied. Users are client-only.
+Auth/profile/security/session/billing/IPHOST-field/region rows are filtered
+to current client IDs, so admins and their security/session data survive.
+Pre-existing orphan auth/profile rows are preserved, not silently deleted.
+Existing audit_log survives and receives one mandatory cleanup audit record.
+System portal notifications and monitored domains survive: these can contain
+historical references. This is NOT a certified erasure of every personal datum.
+HPF, mail, hosting packages, catalogs, pricing, provider settings, gateway
+credentials and other explicitly preserved system data remain untouched.
+
+Preview expires in ten minutes. Schema and all table contents are fingerprinted.
+Only current admin session last_seen_at is ignored for preview comparison,
+because authentication updates it on every request. It is still preserved
+and verified unchanged within the deletion transaction.
+The final operation locks all 89 table row ranges under SERIALIZABLE, aborts
+on changes, deletes with normal FK enforcement, checks affected counts and
+preserved-row hashes, inserts mandatory audit, then commits.
+No external API calls, TRUNCATE, schema changes, dropped tables, disabled FK
+checks or AUTO_INCREMENT reset. Backup files outside the DB are not erased.
+Audit helper that swallows errors is deliberately not used for this operation.
+
+If HOLD appears, do not bypass it. A connection failure during commit can
+leave the outcome uncertain: inspect current DB state before retrying.
+Rollback rehearsal does not replace a tested external backup.
+Local validation uses PDO fixtures; real MySQL semantics must additionally
+pass the mandatory hosted rollback rehearsal before any commit is allowed.

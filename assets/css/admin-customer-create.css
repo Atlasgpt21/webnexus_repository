@@ -1,0 +1,10 @@
+.wn-admin-customers .wn22-card{margin:24px 0}
+.wn-admin-customers .wn22-form{width:100%;box-sizing:border-box}
+.wn-admin-customers .wn22-hero h2{color:#fff;margin:8px 0;font-size:26px}
+.wn-admin-customers .wn22-grid{width:100%}
+.wn-admin-customers .wn22-section p{line-height:1.6}
+.wn-admin-customers .wn22-field select:focus-visible,.wn-admin-customers button:focus-visible{outline:3px solid #2478ef;outline-offset:3px}
+.wn-admin-customers .wn-admin-customer-table{overflow-x:auto}
+.wn-admin-customers .wn-admin-customer-table table{min-width:720px}
+.wn-admin-customers [data-business-section][hidden]{display:none!important}
+@media(max-width:600px){.wn-admin-customers .wn22-form{padding:4px 16px 24px}.wn-admin-customers .wn22-hero{padding:24px 16px}.wn-admin-customers .wn22-actions button{white-space:normal}}

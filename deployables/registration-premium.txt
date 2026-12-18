@@ -1,0 +1,33 @@
+WEBNEXUS REGISTRATION — PRESENTATION UPDATE
+2026-10-29
+
+Back up and replace these two files under public_html/portal:
+  customer-register.php
+  assets/wn-customer-register-v26.css
+
+Requires the previously deployed complete IPHOST business-mapping v2 package.
+No database migration and no account/provider writes during deployment.
+The registration stylesheet URL is bumped from v=26 to v=27.
+
+The registration page referenced account-links, bottom, back and pill classes
+without loading the login stylesheet that defines them. This update supplies
+registration-scoped styles instead of importing the login page's split layout.
+It preserves the current single-column registration form.
+
+Changes:
+- Consistent typography, page spacing, heading hierarchy and brand badge.
+- Dedicated sign-in card with distinct account-recovery link.
+- Removed redundant registration self-link from the registration page.
+- Structured homepage/support footer with keyboard focus indicators.
+- Responsive wrapping and stacked links on small screens.
+- Styled registration error and notice states.
+- Registration-specific CSS follows shared styles to keep overrides reliable.
+
+No registration validation, AADE, payment or IPHOST sync logic changed.
+Verified locally using the actual PHP template with provider connections and
+form submission blocked: HTTP 200; no horizontal overflow at 320, 390, 768,
+1440 pixels; correct footer layout and unchanged person/business requirements.
+PHP lint and 56 contact-contract regression checks passed.
+
+After upload, check customer-register.php with a hard refresh.
+Production visual verification remains pending until deployment.

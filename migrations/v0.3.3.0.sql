@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS domain_pricing_rules (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  registration_markup_pct DECIMAL(7,2) NOT NULL DEFAULT 30.00,
+  renewal_markup_pct DECIMAL(7,2) NOT NULL DEFAULT 30.00,
+  transfer_markup_pct DECIMAL(7,2) NOT NULL DEFAULT 30.00,
+  vat_pct DECIMAL(5,2) NOT NULL DEFAULT 24.00,
+  rounding_mode VARCHAR(20) NOT NULL DEFAULT 'up_090',
+  updated_by BIGINT UNSIGNED NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO domain_pricing_rules (id) VALUES (1) ON DUPLICATE KEY UPDATE id=id;
+ALTER TABLE domain_pricing ADD COLUMN IF NOT EXISTS pricing_source VARCHAR(16) NULL AFTER billing_period_months;

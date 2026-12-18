@@ -1,0 +1,13 @@
+{
+    "name": "webnexus/guest-offer-preview-pdf",
+    "description": "Isolated PDF renderer for staging guest offer previews",
+    "type": "project",
+    "require": {
+        "php": "^8.1",
+        "dompdf/dompdf": "^3.1"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,32 @@
+Options -Indexes
+ServerSignature Off
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:config\.php|config\.example\.php|README\.txt)$ - [F,L,NC]
+RewriteRule ^install/(?:schema\.sql)$ - [F,L,NC]
+</IfModule>
+<FilesMatch "\.(?:ini|log|sql|bak|dist|env)$">
+Require all denied
+</FilesMatch>
+RewriteRule ^(?:storage|migrations)/ - [F,L,NC]
+
+# Security audit: server-side assets must never be downloaded over HTTP.
+# These locations are accessed internally by PHP through filesystem paths.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:install|data|config|diagnostics|migrations|storage|cli|workers|cron|stage7-tools|deployables|includes)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config\.php|config\.example\.php|README\.txt)$ - [F,L,NC]
+</IfModule>
+SetEnv WN_GUEST_LIVE_MAIL_KEY_HEX cc457478fa08b4c3ca1b5681ef10f37b758ad7bc64b17d048f0b5fd4d976351e
+SetEnv WN_GUEST_LIVE_OFFERS_ENABLED yes
+SetEnv WN_GUEST_LIVE_ADMIN_ENABLED yes
+SetEnv WN_GUEST_LIVE_PUBLIC_ENABLED yes
+SetEnv WN_GUEST_LIVE_MAIL_SEND yes
+SetEnv WN_GUEST_REAL_SMTP_TRANSPORT_ENABLED yes
+SetEnv WN_GUEST_LIVE_CARD_ENABLED  yes
+SetEnv WN_GUEST_LIVE_LINK_ENABLED yes
+SetEnv WN_WEBSITE_HOSTINGER_USERNAME "u186672242"
+SetEnv WN_WEBSITE_HOSTINGER_API_TOKEN "ADwjgr8qhPlvPE6ApWaVtg9FDLjsJIXOXfD6Fybnc5f1a8d0"
+SetEnv WN_WEBSITE_SUBDOMAIN_DIRECTORY "wn-customer-sites"
+SetEnv WN_WEBSITE_SUBDOMAIN_ABSOLUTE_ROOT "/home/u186672242/domains/webnexus.gr/public_html/wn-customer-sites"
+SetEnv WN_WEBSITE_SUBDOMAIN_ENABLED yes

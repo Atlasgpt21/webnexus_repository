@@ -1,0 +1,77 @@
+WEBNEXUS — FULL ADMIN CUSTOMER CREATION
+Build 20261029-1
+
+Recovery v2: admin/customers.php now catches runtime/load failures AFTER
+administrator authentication and displays only error class, basename, line,
+SQLSTATE (if relevant), reference and missing dependency paths.
+No exception message, credentials, query text or customer data is displayed.
+HTTP 500 remains explicit. Do not equate this diagnostic with a root-cause fix.
+Use webnexus-admin-customer-create-v2-20261029.zip for the recovery deployment.
+
+Back up existing matching files, then extract
+webnexus-admin-customer-create-20261029.zip into the Portal root,
+preserving paths and replacing matching files.
+No new SQL migration is required. Existing Customer 360 billing, region and
+IPHOST field tables from the deployed registration/contact packages are required.
+All six local write tables must be InnoDB; otherwise creation fails explicitly.
+This package is separate from the manual-launch bank/domain update.
+It does NOT install that package or enable any payment/domain gates.
+
+Open /admin/customers.php while authenticated as administrator.
+Check the page marker CRM / CUSTOMER 360 / 20261029-1.
+The short legacy form is replaced by the SAME shared editor used for customer
+registration/profile, not a second incomplete copy of its fields.
+
+FIELDS
+- Individual or Greek business, customer email.
+- Officer first/last name and server-generated ELOT international forms.
+- Optional individual Tax ID; business Tax ID and AADE lookup.
+- Legal company name, trade name, tax office, legal form, occupation.
+- Street, number, postcode, city, region, country and ELOT forms.
+- Separate landline, mobile and fax lists, normalized and validated.
+
+AADE
+Uses the existing /api/v1/store/aade-lookup.php endpoint and signed,
+15-minute verification token. There are no new AADE credentials or endpoints.
+Business save requires a valid server-verified token bound to the VAT number.
+Signed returned company/trade/tax/address values override browser values.
+Expired, absent or altered verification does not silently downgrade to
+unverified business creation. Run lookup again after a validation error.
+Lookup availability and existing rate limits still apply.
+The current business workflow is Greek AADE / country GR only, matching the
+existing registration policy; foreign-company verification is not implemented.
+This update does not establish a special legal-person policy for associations.
+
+PERSISTENCE
+The admin service rechecks active administrator identity, duplicate email and
+the whole shared validation. User, profile, region, IPHOST extended fields,
+billing preferences and audit commit together; failure rolls everything back.
+The actual saved IPHOST contact payload is validated locally before commit.
+Officer identity, legal company and trade name retain the verified provider
+mapping. Latin fields are regenerated on the server, not trusted from POST.
+Successful creation redirects (303), preventing refresh from re-posting.
+Failed input is redisplayed escaped; passwords/tokens are not redisplayed.
+
+ACCESS / SIDE EFFECTS
+Preserves prior admin-created active-account behavior with a new random,
+unexposed password hash. No administrator-chosen or shared default password.
+The customer uses /customer-recover.php to receive a short-lived reset link
+and choose their own password. No invitation/reset email is sent automatically.
+Success provides links to the new customer profile and password recovery.
+
+This action does NOT create/update an IPHOST contact or domain, send email,
+record a payment or enable LIVE processing. For the existing explicit IPHOST
+sync action, open the customer profile and use its established Save workflow.
+Complete local fields do not by themselves mean the registrar contact synced.
+
+VALIDATION
+54 actual admin/shared-validation/storage/editor assertions using in-memory PDO,
+plus existing 56 contact contract, 13 sync, 25 comparator and 19 snapshot checks.
+Browser validation uses the real rendered admin template/CSS/shared JavaScript
+in an isolated read-only local fixture, with synthetic AADE responses.
+31 browser assertions passed, including individual/business VAT placement,
+required fields, AADE fill, ELOT, phone normalization and no horizontal overflow
+at 1440, 390 and 320 CSS pixels.
+No real customer, email, AADE lookup or IPHOST write was used for these tests.
+After upload, verify the form and actual configured AADE service before the
+first explicitly approved real customer creation.

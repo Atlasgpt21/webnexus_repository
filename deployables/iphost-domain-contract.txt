@@ -1,0 +1,99 @@
+WEBNEXUS — IPHOST DOMAIN CREATE CONTRACT ALIGNMENT
+2026-10-29
+
+Source supplied by the user:
+https://documenter.getpostman.com/view/4509352/2s8ZDX4iTq
+Public collection:
+https://documenter.gw.postman.com/api/collections/4509352/2s8ZDX4iTq?segregateAuth=true&versionTag=latest
+
+Verified Create Domains example, POST https://api.portal.iphost.net/domain:
+  domains: JSON array of domain objects
+  name: domain string
+  period: 2 in the published example
+  owner: one contact ID
+  dns: list of nameserver strings
+  administrator, technical, billing: arrays of contact IDs, NOT scalar IDs
+  autoRenew: 0 in the published example
+
+Published HTTP 200 response:
+  success: true
+  msg: There is sufficient balance to continue the order
+  order_id: numeric string
+
+This is acceptance to continue processing, not final registration.
+Existing pipeline correctly retains accepted_unverified. No change to that
+interpretation, reservation-before-network logic or no-retry safeguards.
+
+Changed includes/iphost-create-pipeline.php:
+- Reject scalar role IDs and malformed/empty role lists.
+- Require positive IDs for owner and each role-list member.
+- Require domains to be a JSON list with exactly one item (existing scope).
+- Require explicit integer autoRenew=0 as local rollout policy. Renewal
+  billing is not wired; automatic renewals are not enabled by this release.
+- Existing exactly-two WebNexus nameserver policy is unchanged. The public
+  example has one DNS entry; our stricter local policy is not an API claim.
+
+77 fixture checks pass against the actual preflight and builder; PHP lint clean.
+The test confirms execute remains blocked BEFORE network or SQL writes.
+Preflight also requires the exact item's persisted snapshot contact binding
+and timestamp, current profile/payload hash match via wn_sl_match, and exact
+owner equality to that binding. Changed/unbound/conflicting identity blocks.
+These are local consistency checks, not full remote contact-field certification.
+Managed-domain role policy is now enforced: owner, sole administrator and
+sole billing contact equal the verified client binding. The sole technical
+contact is 141415, created with explicit operator approval on 2026-10-29.
+The new contact was read back from /contact/141415: type=2, legal name present,
+organization and int_organization both WEBNEXUS. The old personal contact
+141139 remains unchanged and is no longer accepted as the technical contact.
+Creation was performed through the provider portal, not the WebNexus API flow.
+This verifies account visibility and operator
+authorization, not current accuracy of every provider contact field.
+The deployment-specific ID is a private constant in the staged pipeline,
+like its explicit LIVE release lock; changing it requires reviewed deployment,
+not a client-supplied ID or a guessed fallback.
+payloadForOrder builds this request using the stored snapshot and runs
+preflight before returning it; it never submits, reserves or writes.
+This staged helper is not yet a public execution endpoint.
+It covers managed domains only, not a configurable self-managed-domain policy.
+Execution now revalidates the full preflight inside the SERIALIZABLE
+reservation transaction. Required tables must be InnoDB, outcome item ID and
+tracking item/provider IDs need full UNIQUE keys. The reservation also holds
+another attempt for the same domain, even on a different item.
+The uncertain reservation commits BEFORE the external POST. Deadlock/timeout
+before commit blocks POST; no automatic retry is authorized.
+This locking path is covered by PDO fixtures, not yet hosting MySQL concurrency.
+
+IMPORTANT DOCUMENTATION GAP:
+The public collection lists GET /order and GET /order/{id} but includes no
+response examples or terminal-state descriptions for either operation.
+Domain Details includes an ACTIVE example and owner.contact.id, but no
+documented link to the particular create order. ACTIVE/domain presence alone
+cannot prove this order succeeded or authorize marking it fulfilled.
+Do not invent completed/failed mappings or release LIVE gates from this example.
+Next step: authenticated GET-only inspection of a known provider order, then
+provider confirmation of status meanings and order/domain correlation.
+
+DEPLOYMENT:
+Back up files. Extract the complete purchase-flow-contract package under
+public_html/portal preserving paths. The latest package is
+webnexus-domain-workflow-20261029.zip. It includes:
+  includes/iphost-create-pipeline.php
+  includes/wn-iphost-snapshot-link.php
+  includes/iphost-create-outcome-guard.php
+  includes/iphost-create-binding-bridge.php
+  admin/iphost-registration.php
+and explanatory documents.
+Requires earlier deployed IPHOST contact-mapping v2.
+This combined package supersedes the snapshot-only ZIP and contract v3/v4/v5;
+there is no need to upload either older package if this one is installed.
+No DB migration, payment charge, contact creation, domain purchase or release
+gate activation occurs by uploading these files.
+
+Fresh domain availability is checked before reservation and every actual POST.
+The admin console prepares requests with a ten-minute session-bound hash and
+separate typed domain / checkbox confirmation; LIVE gate stays hard-locked.
+Still required: final price/funding review, verified final outcome
+reconciliation/local fulfillment, hosting concurrency, controlled LIVE E2E
+and activation review. No terminal order statuses have been invented.
+Bank-transfer deposits need their own audited settlement workflow and cannot
+be represented as settled Merchant card payments.
